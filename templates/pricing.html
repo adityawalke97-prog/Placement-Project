@@ -1,0 +1,310 @@
+{% extends "layout.html" %}
+
+{% block title %}Premium Plans | PlacementPro{% endblock %}
+
+{% block css %}
+<style>
+    .pricing-wrapper {
+        max-width: 1150px;
+        margin: 55px auto;
+        padding: 20px;
+    }
+
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .pricing-header .badge {
+        display: inline-block;
+        padding: 9px 17px;
+        border-radius: 30px;
+        background: #eef0ff;
+        color: #4361ee;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .pricing-header h1 {
+        margin: 18px 0 12px;
+        color: #101a35;
+        font-size: clamp(28px, 5vw, 43px);
+        font-weight: 900;
+    }
+
+    .pricing-header p {
+        color: #8290a8;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 25px;
+    }
+
+    .plan-card {
+        position: relative;
+        padding: 30px;
+        border: 1px solid #e9edf5;
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(26,43,88,.07);
+        transition: .25s;
+    }
+
+    .plan-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px rgba(26,43,88,.12);
+    }
+
+    .plan-card.featured {
+        border: 2px solid #7958ef;
+    }
+
+    .plan-name {
+        color: #101a35;
+        font-size: 20px;
+        font-weight: 850;
+    }
+
+    .plan-price {
+        margin: 22px 0 5px;
+        color: #4361ee;
+        font-size: 38px;
+        font-weight: 900;
+    }
+
+    .plan-price small {
+        color: #8290a8;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .plan-duration {
+        color: #8290a8;
+        font-size: 12px;
+    }
+
+    .plan-divider {
+        height: 1px;
+        margin: 23px 0;
+        background: #edf0f6;
+    }
+
+    .feature-list {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .feature-list li {
+        display: flex;
+        gap: 11px;
+        margin: 15px 0;
+        color: #596780;
+        font-size: 13px;
+    }
+
+    .feature-list i {
+        color: #16a36a;
+        margin-top: 2px;
+    }
+
+    .plan-button {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg,#4361ee,#7958ef);
+        color: white;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .plan-button:hover {
+        opacity: .9;
+    }
+
+    .feature-section {
+        margin-top: 55px;
+        padding: 30px;
+        border: 1px solid #e9edf5;
+        border-radius: 20px;
+        background: white;
+    }
+
+    .feature-section h2 {
+        margin-top: 0;
+        color: #101a35;
+        font-size: 23px;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+    }
+
+    .feature-item {
+        padding: 16px;
+        border: 1px solid #edf0f6;
+        border-radius: 13px;
+        color: #596780;
+        font-size: 13px;
+    }
+
+    .feature-item i {
+        margin-right: 8px;
+        color: #4361ee;
+    }
+
+    .feature-item span {
+        display: block;
+        margin-top: 7px;
+        color: #16a36a;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    @media(max-width:600px) {
+        .pricing-wrapper {
+            margin: 25px auto;
+            padding: 14px;
+        }
+
+        .plan-card {
+            padding: 23px;
+        }
+
+        .feature-section {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pricing-wrapper">
+
+    <div class="pricing-header">
+
+        <span class="badge">
+            <i class="fa-solid fa-crown"></i>
+            PLACEMENTPRO PREMIUM
+        </span>
+
+        <h1>Choose Your Plan</h1>
+
+        <p>
+            Unlock your potential with PlacementPro.
+            Choose a plan and take your placement preparation to the next level.
+        </p>
+
+    </div>
+
+
+    <div class="pricing-grid">
+
+        {% for plan in plans %}
+
+        <div class="plan-card {% if plan.plan_name == 'Yearly' %}featured{% endif %}">
+
+            <div class="plan-name">
+                {{ plan.plan_name }} Plan
+            </div>
+
+            <div class="plan-price">
+                ₹{{ "%.2f"|format(plan.amount / 100) }}
+                <small>/ {{ plan.duration_days }} days</small>
+            </div>
+
+            <div class="plan-duration">
+                Validity: {{ plan.duration_days }} days
+            </div>
+
+            <div class="plan-divider"></div>
+
+            <ul class="feature-list">
+
+                {% for feature in features %}
+
+                <li>
+                    {% if feature.access_level == 'premium' %}
+                    <i class="fa-solid fa-check"></i>
+                    {{ feature.feature_name }}
+                    {% endif %}
+                </li>
+
+                {% endfor %}
+
+                <li>
+                    <i class="fa-solid fa-check"></i>
+                    Placement preparation access
+                </li>
+
+            </ul>
+
+            <button class="plan-button" type="button" disabled
+                    title="Payment integration is the next step">
+                Coming Soon
+            </button>
+
+        </div>
+
+        {% else %}
+
+        <div class="plan-card">
+            <h3>Plans unavailable</h3>
+            <p>Please check back later.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="feature-section">
+
+        <h2>
+            <i class="fa-solid fa-star" style="color:#7958ef"></i>
+            Explore Platform Features
+        </h2>
+
+        <div class="feature-grid">
+
+            {% for feature in features %}
+
+            <div class="feature-item">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                {{ feature.feature_name }}
+
+                <span>
+                    {% if feature.access_level == 'premium' %}
+                        PREMIUM FEATURE
+                    {% else %}
+                        FREE FEATURE
+                    {% endif %}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

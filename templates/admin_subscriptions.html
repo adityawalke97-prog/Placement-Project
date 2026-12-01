@@ -1,0 +1,997 @@
+{% extends "admin_layout.html" %}
+{% block title %}Subscription Management | PlacementPro{% endblock %}
+{% set active_admin_page = 'subscriptions' %}
+{% block admin_content %}
+<style>
+    .subscription-wrap {
+        padding: 10px 0 35px;
+        color: #17233c;
+    }
+    .subscription-wrap * {
+        box-sizing: border-box;
+    }
+    .subscription-wrap .page-heading {
+        margin-bottom: 25px;
+    }
+    .subscription-wrap .page-heading h1 {
+        margin: 8px 0;
+        font-size: 29px;
+        font-weight: 850;
+    }
+    .subscription-wrap .page-heading p {
+        color: #718096;
+    }
+    .subscription-wrap .eyebrow {
+        color: #6755df;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 1.5px;
+    }
+    .subscription-wrap .panel {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 15px;
+        padding: 23px;
+        margin-bottom: 23px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.035);
+    }
+    .subscription-wrap .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .subscription-wrap .panel-heading h2 {
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+    .subscription-wrap .muted {
+        color: #8491a5;
+        font-size: 13px;
+    }
+
+    /* STATISTICS */
+
+    .subscription-wrap .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .subscription-wrap .stat-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.035);
+    }
+
+    .subscription-wrap .stat-label {
+        color: #8290a5;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .subscription-wrap .stat-number {
+        font-size: 27px;
+        font-weight: 900;
+        margin-top: 10px;
+    }
+
+    .subscription-wrap .stat-icon {
+        font-size: 20px;
+        margin-bottom: 12px;
+        color: #6755df;
+    }
+
+    .subscription-wrap .green { color: #059669; }
+    .subscription-wrap .orange { color: #d97706; }
+    .subscription-wrap .red { color: #dc2626; }
+
+    /* INPUTS */
+
+    .subscription-wrap label {
+        display: block;
+        font-size: 13px;
+        font-weight: 750;
+        margin: 12px 0 7px;
+    }
+
+    .subscription-wrap input,
+    .subscription-wrap select {
+        width: 100%;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid #dce3ed;
+        border-radius: 9px;
+        font-size: 14px;
+        background: #fff;
+        color: #17233c;
+        outline: none;
+    }
+
+    .subscription-wrap input:focus,
+    .subscription-wrap select:focus {
+        border-color: #7462e8;
+        box-shadow: 0 0 0 3px rgba(116,98,232,.1);
+    }
+
+    .subscription-wrap button {
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 16px;
+        cursor: pointer;
+        font-weight: 750;
+        background: #6755df;
+        color: white;
+        transition: .2s;
+    }
+
+    .subscription-wrap button:hover {
+        opacity: .88;
+        transform: translateY(-1px);
+    }
+
+    .subscription-wrap .btn-green { background: #059669; }
+    .subscription-wrap .btn-red { background: #dc2626; }
+    .subscription-wrap .btn-dark { background: #475569; }
+    .subscription-wrap .btn-small {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    .subscription-wrap .full-width {
+        width: 100%;
+        margin-top: 17px;
+    }
+
+    /* FREE PREMIUM */
+
+    .subscription-wrap .grant-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        align-items: center;
+    }
+
+    .subscription-wrap .grant-info {
+        padding: 25px;
+        border-radius: 13px;
+        background: linear-gradient(135deg,#f0edff,#f5f8ff);
+    }
+
+    .subscription-wrap .grant-info h3 {
+        font-size: 22px;
+        margin: 12px 0;
+    }
+
+    .subscription-wrap .grant-info i {
+        font-size: 29px;
+        color: #7059e8;
+    }
+
+    .subscription-wrap .grant-form {
+        border: 1px solid #e8edf3;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    /* PLAN CARDS */
+
+    .subscription-wrap .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+        gap: 17px;
+    }
+
+    .subscription-wrap .plan-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .subscription-wrap .plan-card h3 {
+        margin-top: 0;
+    }
+
+    .subscription-wrap .price {
+        font-size: 27px;
+        font-weight: 900;
+        color: #059669;
+        margin: 12px 0;
+    }
+
+    /* TABLES */
+
+    .subscription-wrap .table-search {
+        max-width: 300px;
+    }
+
+    .subscription-wrap .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .subscription-wrap table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+    .subscription-wrap th {
+        background: #f7f8fc;
+        color: #66748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        padding: 14px 12px;
+        white-space: nowrap;
+    }
+
+    .subscription-wrap td {
+        border-bottom: 1px solid #edf0f5;
+        padding: 14px 12px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .subscription-wrap tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .subscription-wrap .user-name {
+        font-weight: 800;
+    }
+
+    .subscription-wrap .user-email {
+        font-size: 11px;
+        color: #8995a8;
+        margin-top: 4px;
+    }
+
+    .subscription-wrap .badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+    .subscription-wrap .badge-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .subscription-wrap .badge-expired {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .subscription-wrap .badge-pending {
+        background: #fef3c7;
+        color: #a16207;
+    }
+
+    .subscription-wrap .badge-admin {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .subscription-wrap .badge-payment {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .subscription-wrap .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: #94a3b8;
+    }
+
+    .subscription-wrap .empty-state i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    /* FEATURES */
+
+    .subscription-wrap .feature-row {
+        display: grid;
+        grid-template-columns: 1fr minmax(130px,180px) auto;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .subscription-wrap .feature-row:last-child {
+        border-bottom: 0;
+    }
+
+    .subscription-wrap .feature-name {
+        font-weight: 750;
+    }
+
+    .subscription-wrap .feature-description {
+        font-size: 12px;
+        color: #8290a5;
+        margin-top: 4px;
+    }
+
+    .subscription-wrap .status {
+        font-size: 11px;
+        font-weight: 800;
+        color: #059669;
+        margin-top: 5px;
+    }
+
+    .subscription-wrap .disabled {
+        color: #dc2626;
+    }
+
+    /* FLASH */
+
+    .subscription-wrap .flash {
+        padding: 13px 15px;
+        border-radius: 9px;
+        margin-bottom: 15px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 13px;
+    }
+
+    .subscription-wrap .flash.error {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:950px) {
+        .subscription-wrap .stats-grid {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @media(max-width:650px) {
+        .subscription-wrap .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .subscription-wrap .stat-card {
+            padding: 14px;
+        }
+
+        .subscription-wrap .stat-number {
+            font-size: 22px;
+        }
+
+        .subscription-wrap .grant-box {
+            grid-template-columns: 1fr;
+        }
+
+        .subscription-wrap .feature-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .subscription-wrap .panel {
+            padding: 16px;
+        }
+    }
+</style>
+
+
+<div class="subscription-wrap">
+
+    <!-- HEADER -->
+
+    <div class="page-heading">
+        <div class="eyebrow">PLACEMENTPRO ADMIN CONTROL</div>
+
+        <h1>
+            <i class="fa-solid fa-crown" style="color:#7059e8"></i>
+            Subscription Management
+        </h1>
+
+        <p>
+            Manage subscribers, free Premium access, plans,
+            payments and feature permissions.
+        </p>
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="flash {{ 'error' if category in ['danger','error'] else '' }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endwith %}
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-label">Total Subscribers</div>
+            <div class="stat-number">
+                {{ stats.total_subscribers|default(0) }}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-label">Active Subscriptions</div>
+            <div class="stat-number green">
+                {{ stats.active_subscriptions|default(0) }}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <div class="stat-label">Free Premium Granted</div>
+            <div class="stat-number orange">
+                {{ stats.free_granted|default(0) }}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon red">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-label">Expired Subscriptions</div>
+            <div class="stat-number red">
+                {{ stats.expired_subscriptions|default(0) }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- FREE PREMIUM ACCESS -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-gift" style="color:#7059e8"></i>
+                    Grant Free Premium Access
+                </h2>
+
+                <div class="muted">
+                    Give selected students Premium access without payment.
+                </div>
+            </div>
+        </div>
+
+        <div class="grant-box">
+
+            <div class="grant-info">
+                <i class="fa-solid fa-crown"></i>
+
+                <h3>Admin Premium Access</h3>
+
+                <p>
+                    Give special access to students for internships,
+                    testing, promotions or other purposes.
+                </p>
+
+                <strong>Payment is not required.</strong>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('admin_subscriptions') }}"
+                  class="grant-form">
+
+                <input type="hidden" name="action" value="grant_free">
+
+                <label>Select Student</label>
+
+                <select name="user_id" required>
+                    <option value="">Choose student</option>
+
+                    {% for student in students %}
+                    <option value="{{ student.id }}">
+                        {{ student.name }} - {{ student.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Premium Duration</label>
+
+                <select name="duration" required>
+                    <option value="30">30 Days</option>
+                    <option value="365">365 Days</option>
+                    <option value="lifetime">Lifetime Access</option>
+                </select>
+
+                <label>Reason (Optional)</label>
+
+                <input type="text"
+                       name="reason"
+                       maxlength="255"
+                       placeholder="e.g. Internship reward">
+
+                <button type="submit" class="btn-green full-width">
+                    <i class="fa-solid fa-gift"></i>
+                    Grant Free Premium
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUBSCRIPTION HISTORY -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <h2>
+                    <i class="fa-solid fa-users" style="color:#6755df"></i>
+                    All Subscriptions
+                </h2>
+
+                <div class="muted">
+                    View students who have purchased or received Premium access.
+                </div>
+            </div>
+
+            <input type="search"
+                   class="table-search"
+                   id="subscriberSearch"
+                   placeholder="Search name or email...">
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table id="subscriberTable">
+
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Access Type</th>
+                    <th>Status</th>
+                    <th>Start Date</th>
+                    <th>Expiry</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                {% for sub in subscribers %}
+
+                <tr>
+
+                    <td>
+                        <div class="user-name">
+                            {{ sub.name }}
+                        </div>
+                        <div class="user-email">
+                            {{ sub.email }}
+                        </div>
+                    </td>
+
+                    <td>{{ sub.plan_name or 'Premium' }}</td>
+
+                    <td>
+                        {% if sub.grant_type == 'admin' %}
+                        ₹0
+                        {% else %}
+                        ₹{{ "%.2f"|format((sub.amount or 0) / 100) }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if sub.grant_type == 'admin' %}
+                        <span class="badge badge-admin">
+                                    Admin Granted
+                                </span>
+                        {% else %}
+                        <span class="badge badge-payment">
+                                    Paid
+                                </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if sub.status == 'active' %}
+                        <span class="badge badge-active">Active</span>
+                        {% elif sub.status == 'expired' %}
+                        <span class="badge badge-expired">Expired</span>
+                        {% else %}
+                        <span class="badge badge-pending">
+                                    {{ sub.status|default('Pending')|title }}
+                                </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ sub.starts_at or '-' }}
+                    </td>
+
+                    <td>
+                        {% if sub.expires_at %}
+                        {{ sub.expires_at }}
+                        {% else %}
+                        Lifetime
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        {% if sub.status == 'active' %}
+
+                        <form method="POST"
+                              action="{{ url_for('admin_subscriptions') }}"
+                              onsubmit="return confirm('Are you sure you want to revoke this subscription?');">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="revoke_subscription">
+
+                            <input type="hidden"
+                                   name="subscription_id"
+                                   value="{{ sub.id }}">
+
+                            <button type="submit"
+                                    class="btn-red btn-small">
+                                Revoke
+                            </button>
+
+                        </form>
+
+                        {% else %}
+                        -
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-inbox"></i>
+                            No subscriptions found.
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- PAYMENT HISTORY -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-credit-card" style="color:#059669"></i>
+                    Payment History
+                </h2>
+
+                <div class="muted">
+                    Check subscription payments and transaction status.
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Payment ID</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                {% for payment in payments %}
+
+                <tr>
+
+                    <td>
+                        <div class="user-name">
+                            {{ payment.name }}
+                        </div>
+                        <div class="user-email">
+                            {{ payment.email }}
+                        </div>
+                    </td>
+
+                    <td>{{ payment.plan_name }}</td>
+
+                    <td>
+                        ₹{{ "%.2f"|format((payment.amount or 0) / 100) }}
+                    </td>
+
+                    <td>
+                        {{ payment.gateway_payment_id or '-' }}
+                    </td>
+
+                    <td>
+                        {% if payment.payment_status == 'verified' %}
+                        <span class="badge badge-active">Verified</span>
+                        {% elif payment.payment_status == 'failed' %}
+                        <span class="badge badge-expired">Failed</span>
+                        {% else %}
+                        <span class="badge badge-pending">
+                                    {{ payment.payment_status|title }}
+                                </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ payment.created_at }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-receipt"></i>
+                            No payment records found.
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- PLAN MANAGEMENT -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-tags" style="color:#059669"></i>
+                    Subscription Plans
+                </h2>
+
+                <div class="muted">
+                    Update Monthly and Yearly subscription prices.
+                </div>
+            </div>
+        </div>
+
+        <div class="plan-grid">
+
+            {% for plan in plans %}
+
+            <div class="plan-card">
+
+                <h3>{{ plan.plan_name }} Plan</h3>
+
+                <div class="price">
+                    ₹{{ "%.2f"|format(plan.amount / 100) }}
+                </div>
+
+                <p class="muted">
+                    {{ plan.duration_days }} Days Validity
+                </p>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="action"
+                           value="update_plan">
+
+                    <input type="hidden"
+                           name="plan_name"
+                           value="{{ plan.plan_name }}">
+
+                    <label>New Price (₹)</label>
+
+                    <input type="number"
+                           name="amount"
+                           min="0.01"
+                           max="100000"
+                           step="0.01"
+                           value="{{ '%.2f'|format(plan.amount / 100) }}"
+                           required>
+
+                    <button type="submit" class="full-width">
+                        Update {{ plan.plan_name }} Price
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <p>No subscription plans found.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURE ACCESS CONTROL -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-sliders" style="color:#6755df"></i>
+                    Feature Access Control
+                </h2>
+
+                <div class="muted">
+                    Decide which features are free and which require Premium.
+                </div>
+            </div>
+        </div>
+
+        {% for feature in features %}
+
+        <div class="feature-row">
+
+            <div>
+
+                <div class="feature-name">
+                    {{ feature.feature_name }}
+                </div>
+
+                <div class="feature-description">
+                    {{ feature.description or 'PlacementPro feature' }}
+                </div>
+
+                <div class="status {{ 'disabled' if not feature.is_enabled else '' }}">
+                    {{ 'Enabled' if feature.is_enabled else 'Disabled' }}
+                </div>
+
+            </div>
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="action"
+                       value="update_feature">
+
+                <input type="hidden"
+                       name="feature_id"
+                       value="{{ feature.id }}">
+
+                <select name="access_level">
+                    <option value="free"
+                            {% if feature.access_level == 'free' %}selected{% endif %}>
+                    Free
+                    </option>
+
+                    <option value="premium"
+                            {% if feature.access_level == 'premium' %}selected{% endif %}>
+                    Premium
+                    </option>
+                </select>
+
+                <button type="submit" class="btn-small">
+                    Save Access
+                </button>
+
+            </form>
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="action"
+                       value="toggle_feature">
+
+                <input type="hidden"
+                       name="feature_id"
+                       value="{{ feature.id }}">
+
+                <input type="hidden"
+                       name="is_enabled"
+                       value="{{ 0 if feature.is_enabled else 1 }}">
+
+                <button type="submit" class="btn-dark btn-small">
+                    {{ 'Disable' if feature.is_enabled else 'Enable' }}
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <p class="muted">No features found.</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const search = document.getElementById("subscriberSearch");
+        const table = document.getElementById("subscriberTable");
+
+        if (search && table) {
+
+            search.addEventListener("input", function () {
+
+                const value = this.value.toLowerCase();
+
+                table.querySelectorAll("tbody tr").forEach(function (row) {
+
+                    row.style.display =
+                        row.innerText.toLowerCase().includes(value)
+                            ? ""
+                            : "none";
+
+                });
+
+            });
+
+        }
+
+    });
+</script>
+
+{% endblock %}

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -922,6 +923,11 @@
                 Leaderboard
             </a>
 
+            <a href="/pricing" class="portal-nav-link" data-path="/pricing">
+                <i class="fa-solid fa-crown"></i>
+                Upgrade to Premium
+            </a>
+
         </nav>
 
         <div class="nav-actions">
@@ -962,9 +968,9 @@
 
                     <div class="profile-avatar">
                         {% if session.get("picture") %}
-                            <img src="{{ session.get('picture') }}" alt="Profile">
+                        <img src="{{ session.get('picture') }}" alt="Profile">
                         {% else %}
-                            {{ session.get("name", "U")[:1]|upper }}
+                        {{ session.get("name", "U")[:1]|upper }}
                         {% endif %}
                     </div>
 
@@ -1041,6 +1047,7 @@
 
     {% if session.get("user_id") %}
 
+    <!-- MOBILE NAVIGATION -->
     <div class="mobile-nav" id="mobileNav">
 
         <form class="mobile-search" id="mobileSearchForm">
@@ -1081,6 +1088,12 @@
         <a href="/leaderboard" data-path="/leaderboard">
             <i class="fa-solid fa-trophy"></i>
             Leaderboard
+        </a>
+
+        <!-- PREMIUM LINK -->
+        <a href="/pricing" data-path="/pricing">
+            <i class="fa-solid fa-crown"></i>
+            Upgrade to Premium
         </a>
 
         <div class="mobile-nav-divider"></div>
@@ -1164,6 +1177,7 @@
             <a href="/courses">Courses</a>
             <a href="/leaderboard">Leaderboard</a>
             <a href="/resume_builder">Resume Builder</a>
+            <a href="/pricing">Upgrade to Premium</a>
         </div>
 
         <div class="footer-column">
@@ -1196,193 +1210,193 @@
 </button>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function () {
 
-    const loader = document.getElementById("pageLoader");
+        const loader = document.getElementById("pageLoader");
 
-    if (loader) {
-        loader.classList.add("hide");
-        setTimeout(() => loader.remove(), 400);
-    }
-
-    const mobileToggle = document.getElementById("mobileToggle");
-    const mobileNav = document.getElementById("mobileNav");
-
-    if (mobileToggle && mobileNav) {
-        mobileToggle.addEventListener("click", function () {
-            mobileNav.classList.toggle("show");
-
-            const icon = mobileToggle.querySelector("i");
-
-            icon.classList.toggle("fa-bars");
-            icon.classList.toggle("fa-xmark");
-        });
-    }
-
-    const notificationButton = document.getElementById("notificationButton");
-    const notificationDropdown = document.getElementById("notificationDropdown");
-    const profileButton = document.getElementById("profileButton");
-    const profileDropdown = document.getElementById("profileDropdown");
-
-    function closeDropdowns() {
-        notificationDropdown?.classList.remove("show");
-        profileDropdown?.classList.remove("show");
-    }
-
-    notificationButton?.addEventListener("click", function (event) {
-        event.stopPropagation();
-
-        const shouldOpen = !notificationDropdown.classList.contains("show");
-
-        closeDropdowns();
-
-        if (shouldOpen) {
-            notificationDropdown.classList.add("show");
+        if (loader) {
+            loader.classList.add("hide");
+            setTimeout(() => loader.remove(), 400);
         }
-    });
 
-    profileButton?.addEventListener("click", function (event) {
-        event.stopPropagation();
+        const mobileToggle = document.getElementById("mobileToggle");
+        const mobileNav = document.getElementById("mobileNav");
 
-        const shouldOpen = !profileDropdown.classList.contains("show");
+        if (mobileToggle && mobileNav) {
+            mobileToggle.addEventListener("click", function () {
+                mobileNav.classList.toggle("show");
 
-        closeDropdowns();
+                const icon = mobileToggle.querySelector("i");
 
-        if (shouldOpen) {
-            profileDropdown.classList.add("show");
+                icon.classList.toggle("fa-bars");
+                icon.classList.toggle("fa-xmark");
+            });
         }
-    });
 
-    document.addEventListener("click", function (event) {
-        if (!event.target.closest(".dropdown-wrapper")) {
+        const notificationButton = document.getElementById("notificationButton");
+        const notificationDropdown = document.getElementById("notificationDropdown");
+        const profileButton = document.getElementById("profileButton");
+        const profileDropdown = document.getElementById("profileDropdown");
+
+        function closeDropdowns() {
+            notificationDropdown?.classList.remove("show");
+            profileDropdown?.classList.remove("show");
+        }
+
+        notificationButton?.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const shouldOpen = !notificationDropdown.classList.contains("show");
+
             closeDropdowns();
-        }
-    });
 
-    document.querySelectorAll(".flash-close").forEach(button => {
-        button.addEventListener("click", function () {
-            button.closest(".flash-message")?.remove();
-        });
-    });
-
-    document.querySelectorAll(".flash-message").forEach(message => {
-        setTimeout(() => {
-            message.style.opacity = "0";
-            message.style.transform = "translateY(-8px)";
-
-            setTimeout(() => message.remove(), 300);
-        }, 5000);
-    });
-
-    const scrollTop = document.getElementById("scrollTop");
-
-    window.addEventListener("scroll", function () {
-        scrollTop?.classList.toggle("show", window.scrollY > 350);
-    });
-
-    scrollTop?.addEventListener("click", function () {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    });
-
-    const currentPath = window.location.pathname;
-
-    document.querySelectorAll(".portal-nav-link[data-path], .mobile-nav a[data-path]").forEach(link => {
-        const target = link.dataset.path;
-
-        if (
-            currentPath === target ||
-            (target !== "/dashboard" && currentPath.startsWith(target + "/"))
-        ) {
-            link.classList.add("active");
-        }
-    });
-
-    function setupSearch(formId, inputId) {
-        const form = document.getElementById(formId);
-        const input = document.getElementById(inputId);
-
-        form?.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const query = input?.value.trim();
-
-            if (query) {
-                window.location.href = "/courses?search=" + encodeURIComponent(query);
-            }
-        });
-    }
-
-    setupSearch("globalSearchForm", "globalSearchInput");
-    setupSearch("mobileSearchForm", "mobileSearchInput");
-
-    loadNotifications();
-
-    setInterval(loadNotifications, 30000);
-
-});
-
-async function loadNotifications() {
-
-    const list = document.getElementById("notificationList");
-    const count = document.getElementById("notificationCount");
-
-    if (!list || !count) return;
-
-    try {
-
-        const response = await fetch("/api/notifications/summary", {
-            method: "GET",
-            headers: {
-                "Accept": "application/json"
+            if (shouldOpen) {
+                notificationDropdown.classList.add("show");
             }
         });
 
-        if (!response.ok) return;
+        profileButton?.addEventListener("click", function (event) {
+            event.stopPropagation();
 
-        const data = await response.json();
+            const shouldOpen = !profileDropdown.classList.contains("show");
 
-        if (!data.success) return;
+            closeDropdowns();
 
-        const unread = Number(data.unread_count || 0);
+            if (shouldOpen) {
+                profileDropdown.classList.add("show");
+            }
+        });
 
-        count.textContent = unread > 99 ? "99+" : unread;
-        count.style.display = unread > 0 ? "grid" : "none";
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".dropdown-wrapper")) {
+                closeDropdowns();
+            }
+        });
 
-        const notifications = Array.isArray(data.notifications)
-            ? data.notifications
-            : [];
+        document.querySelectorAll(".flash-close").forEach(button => {
+            button.addEventListener("click", function () {
+                button.closest(".flash-message")?.remove();
+            });
+        });
 
-        if (!notifications.length) {
-            list.innerHTML = `
+        document.querySelectorAll(".flash-message").forEach(message => {
+            setTimeout(() => {
+                message.style.opacity = "0";
+                message.style.transform = "translateY(-8px)";
+
+                setTimeout(() => message.remove(), 300);
+            }, 5000);
+        });
+
+        const scrollTop = document.getElementById("scrollTop");
+
+        window.addEventListener("scroll", function () {
+            scrollTop?.classList.toggle("show", window.scrollY > 350);
+        });
+
+        scrollTop?.addEventListener("click", function () {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+
+        const currentPath = window.location.pathname;
+
+        document.querySelectorAll(".portal-nav-link[data-path], .mobile-nav a[data-path]").forEach(link => {
+            const target = link.dataset.path;
+
+            if (
+                currentPath === target ||
+                (target !== "/dashboard" && currentPath.startsWith(target + "/"))
+            ) {
+                link.classList.add("active");
+            }
+        });
+
+        function setupSearch(formId, inputId) {
+            const form = document.getElementById(formId);
+            const input = document.getElementById(inputId);
+
+            form?.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                const query = input?.value.trim();
+
+                if (query) {
+                    window.location.href = "/courses?search=" + encodeURIComponent(query);
+                }
+            });
+        }
+
+        setupSearch("globalSearchForm", "globalSearchInput");
+        setupSearch("mobileSearchForm", "mobileSearchInput");
+
+        loadNotifications();
+
+        setInterval(loadNotifications, 30000);
+
+    });
+
+    async function loadNotifications() {
+
+        const list = document.getElementById("notificationList");
+        const count = document.getElementById("notificationCount");
+
+        if (!list || !count) return;
+
+        try {
+
+            const response = await fetch("/api/notifications/summary", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            if (!data.success) return;
+
+            const unread = Number(data.unread_count || 0);
+
+            count.textContent = unread > 99 ? "99+" : unread;
+            count.style.display = unread > 0 ? "grid" : "none";
+
+            const notifications = Array.isArray(data.notifications)
+                ? data.notifications
+                : [];
+
+            if (!notifications.length) {
+                list.innerHTML = `
                 <div class="empty-notifications">
                     <i class="fa-regular fa-bell" style="font-size:25px;margin-bottom:10px"></i>
                     <br>
                     No notifications yet
                 </div>
             `;
-            return;
-        }
+                return;
+            }
 
-        const icons = {
-            message: "fa-message",
-            friend_request: "fa-user-plus",
-            friend_accepted: "fa-user-check",
-            general: "fa-bell"
-        };
+            const icons = {
+                message: "fa-message",
+                friend_request: "fa-user-plus",
+                friend_accepted: "fa-user-check",
+                general: "fa-bell"
+            };
 
-        list.innerHTML = notifications.map(item => {
+            list.innerHTML = notifications.map(item => {
 
-            const icon = icons[item.type] || icons.general;
-            const title = escapeNotificationText(item.title || "Notification");
-            const message = escapeNotificationText(item.message || "");
-            const created = escapeNotificationText(item.created_at || "");
-            const link = safeNotificationLink(item.link);
-            const unreadClass = item.is_read ? "" : "unread";
+                const icon = icons[item.type] || icons.general;
+                const title = escapeNotificationText(item.title || "Notification");
+                const message = escapeNotificationText(item.message || "");
+                const created = escapeNotificationText(item.created_at || "");
+                const link = safeNotificationLink(item.link);
+                const unreadClass = item.is_read ? "" : "unread";
 
-            return `
+                return `
                 <a class="notification-item ${unreadClass}" href="${link}">
                     <div class="notification-symbol">
                         <i class="fa-solid ${icon}"></i>
@@ -1396,53 +1410,53 @@ async function loadNotifications() {
                 </a>
             `;
 
-        }).join("");
+            }).join("");
 
-    } catch (error) {
+        } catch (error) {
 
-        list.innerHTML = `
+            list.innerHTML = `
             <div class="empty-notifications">
                 Unable to load notifications
             </div>
         `;
 
-    }
-}
-
-function escapeNotificationText(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[character];
-    });
-}
-
-function safeNotificationLink(value) {
-
-    const fallback = "/notifications";
-
-    if (!value) return fallback;
-
-    try {
-
-        const url = new URL(value, window.location.origin);
-
-        if (url.origin !== window.location.origin) {
-            return fallback;
         }
-
-        return url.pathname + url.search + url.hash;
-
-    } catch (error) {
-
-        return fallback;
-
     }
-}
+
+    function escapeNotificationText(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[character];
+        });
+    }
+
+    function safeNotificationLink(value) {
+
+        const fallback = "/notifications";
+
+        if (!value) return fallback;
+
+        try {
+
+            const url = new URL(value, window.location.origin);
+
+            if (url.origin !== window.location.origin) {
+                return fallback;
+            }
+
+            return url.pathname + url.search + url.hash;
+
+        } catch (error) {
+
+            return fallback;
+
+        }
+    }
 </script>
 
 {% block js %}{% endblock %}

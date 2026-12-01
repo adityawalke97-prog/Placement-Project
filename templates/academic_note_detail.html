@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+{% block title %}{{ note.unit_title }} | Study Notes{% endblock %}
+{% block content %}
+<style>
+    .note-reader{--nr-primary:#5955e9;max-width:1120px;margin:0 auto;padding:28px 20px 65px;color:#1e293b}
+    .note-reader *{box-sizing:border-box}
+    .nr-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+    .nr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dce3ef;background:#fff;color:#475569;border-radius:11px;padding:10px 15px;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+    .nr-btn:hover{border-color:#a5b4fc;color:#4f46e5}
+    .nr-hero{position:relative;overflow:hidden;padding:clamp(24px,4vw,42px);border-radius:23px;color:#fff;background:linear-gradient(120deg,#26236f,#5552e8 58%,#8b5cf6);margin-bottom:22px}
+    .nr-hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-90px;top:-130px;background:#ffffff12}
+    .nr-hero-inner{position:relative;z-index:1}
+    .nr-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .nr-badges span{background:#ffffff20;border:1px solid #ffffff38;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}
+    .nr-hero h1{font-size:clamp(25px,4vw,36px);font-weight:900;line-height:1.25;margin:0 0 9px}
+    .nr-hero p{font-size:14px;color:#e7eaff;margin:0;line-height:1.7}
+    .nr-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+    .nr-content,.nr-sidebar-card{background:#fff;border:1px solid #e2e8f0;border-radius:17px;box-shadow:0 8px 25px #0f172a08}
+    .nr-content{padding:clamp(20px,4vw,36px);min-width:0}
+    .nr-content-heading{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e8edf5;padding-bottom:17px;margin-bottom:22px}
+    .nr-content-heading .icon{width:42px;height:42px;display:grid;place-items:center;background:#eef2ff;color:#5955e9;border-radius:12px;font-size:18px}
+    .nr-content-heading h2{font-size:19px;font-weight:900;margin:0;color:#172554}
+    .nr-content-heading p{font-size:11px;color:#94a3b8;margin:4px 0 0}
+    .nr-notes-text{font-size:14px;line-height:2;color:#334155;white-space:pre-wrap;overflow-wrap:anywhere}
+    .nr-question-box{margin-top:28px;padding:21px;border-radius:15px;background:#f5f7ff;border:1px solid #d9ddff}
+    .nr-question-box h3{font-size:16px;font-weight:900;color:#3730a3;margin:0 0 13px;display:flex;gap:9px;align-items:center}
+    .nr-question-text{font-size:13px;line-height:1.9;color:#334155;white-space:pre-wrap;overflow-wrap:anywhere}
+    .nr-sidebar{display:grid;gap:14px}
+    .nr-sidebar-card{padding:18px}
+    .nr-sidebar-card h3{font-size:13px;font-weight:900;color:#172554;margin:0 0 13px}
+    .nr-info-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:11px}
+    .nr-info-row:last-child{border:0;padding-bottom:0}.nr-info-row span{color:#64748b}.nr-info-row strong{text-align:right;color:#334155}
+    .nr-tip{font-size:11px;line-height:1.7;color:#64748b;background:#f8fafc;border-radius:11px;padding:12px}
+    @media(max-width:850px){.nr-layout{grid-template-columns:1fr}.nr-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.note-reader{padding:18px 12px 40px}.nr-sidebar{grid-template-columns:1fr}.nr-topbar{align-items:stretch}.nr-topbar .nr-btn{flex:1}}
+    @media print{.nr-topbar,.nr-sidebar,.site-header,nav{display:none!important}.note-reader{max-width:none;padding:0}.nr-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.nr-content{box-shadow:none;border:0;padding:0}.nr-layout{display:block}}
+</style>
+
+<main class="note-reader">
+    <div class="nr-topbar">
+        <a class="nr-btn" href="{{ url_for('courses') }}"><i class="fas fa-arrow-left"></i> Back to Learning Hub</a>
+        <button class="nr-btn" type="button" onclick="window.print()"><i class="fas fa-print"></i> Print / Save as PDF</button>
+    </div>
+
+    <header class="nr-hero">
+        <div class="nr-hero-inner">
+            <div class="nr-badges">
+                <span>{{ note.pattern_name|default('Academic Pattern') }}</span>
+                <span>{{ note.course_name }}</span>
+                <span>Semester {{ note.semester }}</span>
+                <span>Unit {{ note.unit_number }}</span>
+            </div>
+            <h1>{{ note.unit_title }}</h1>
+            <p>{{ note.subject_name }}{% if note.chapter_title %} · {{ note.chapter_title }}{% endif %}</p>
+        </div>
+    </header>
+
+    <div class="nr-layout">
+        <article class="nr-content">
+            <div class="nr-content-heading">
+                <div class="icon"><i class="fas fa-book-open"></i></div>
+                <div><h2>Complete Study Notes</h2><p>Detailed unit content for academic preparation</p></div>
+            </div>
+            <div class="nr-notes-text">{{ note.notes_content|default('Notes content is not available for this unit.') }}</div>
+
+            {% if note.important_questions %}
+            <section class="nr-question-box">
+                <h3><i class="fas fa-clipboard-question"></i> Important Questions</h3>
+                <div class="nr-question-text">{{ note.important_questions }}</div>
+            </section>
+            {% endif %}
+        </article>
+
+        <aside class="nr-sidebar">
+            <section class="nr-sidebar-card">
+                <h3><i class="fas fa-circle-info"></i> Unit Information</h3>
+                <div class="nr-info-row"><span>Course</span><strong>{{ note.course_name }}</strong></div>
+                <div class="nr-info-row"><span>Subject</span><strong>{{ note.subject_name }}</strong></div>
+                <div class="nr-info-row"><span>Semester</span><strong>{{ note.semester }}</strong></div>
+                <div class="nr-info-row"><span>Unit</span><strong>{{ note.unit_number }}</strong></div>
+                <div class="nr-info-row"><span>Pattern</span><strong>{{ note.pattern_name|default('—') }}</strong></div>
+            </section>
+            <section class="nr-sidebar-card">
+                <h3><i class="fas fa-lightbulb"></i> Study Tip</h3>
+                <div class="nr-tip">Read the complete unit, make short revision points, and practice the important questions before your examination.</div>
+            </section>
+        </aside>
+    </div>
+</main>
+{% endblock %}

@@ -165,6 +165,12 @@
             <i class="fa-solid fa-users"></i>
             Users &amp; Roles
         </a>
+        <a class="nav-link {% if active_admin_page == 'subscriptions' %}active{% endif %}"
+           href="{{ url_for('admin_subscriptions') }}">
+            <i class="fa-solid fa-crown"></i>
+            Subscription Management
+        </a>
+
         <a href="{{ url_for('admin_academic') }}">
             <i class="fas fa-graduation-cap"></i>
             <span>Academic Manager</span>

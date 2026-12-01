@@ -53,8 +53,7 @@ if not SECRET_KEY:
 app.secret_key = SECRET_KEY
 app.wsgi_app = ProxyFix(
     app.wsgi_app,
-    x_proto=1,
-    x_host=1
+    x_proto=1
 )
 app.config.update(
     SECRET_KEY=SECRET_KEY,
@@ -66,7 +65,7 @@ app.config.update(
 )
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CA = os.path.join(BASE_DIR, "ca.pem")
-IS_RENDER = bool(os.getenv("RENDER"))
+IS_RENDER = os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
 def get_db_connection():
     ca_path = os.getenv("DB_CA", DEFAULT_CA)
     if not os.path.isabs(ca_path):
@@ -93,6 +92,44 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(days=7),
     PREFERRED_URL_SCHEME="https" if IS_RENDER else "http"
 )
+
+# ---------------------------------------------------------------------------
+# SECURITY HARDENING
+# ---------------------------------------------------------------------------
+# Keep request bodies bounded to reduce memory-exhaustion attacks.
+app.config.update(
+    MAX_CONTENT_LENGTH=16 * 1024 * 1024,  # 16 MB; adjust for legitimate uploads
+    SESSION_REFRESH_EACH_REQUEST=True,
+)
+
+@app.after_request
+def add_security_headers(response):
+    """Add browser-side security headers to every response."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+    )
+    # Add a strict Content-Security-Policy only after checking every
+    # template's scripts/styles and external asset origins. A generic policy
+    # can break existing inline scripts and third-party assets.
+    if IS_RENDER:
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains"
+        )
+    # Prevent browsers and shared proxies from caching account pages.
+    if session.get("user_id"):
+        response.headers.setdefault("Cache-Control", "no-store")
+        response.headers.setdefault("Pragma", "no-cache")
+    return response
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return "Uploaded content is too large.", 413
+
 oauth = OAuth(app)
 google = oauth.register(
     name="google",
@@ -399,13 +436,6 @@ def google_callback():
             url_for("dashboard")
         )
     except Exception as e:
-        import traceback
-        print("================================")
-        print("GOOGLE LOGIN ERROR:", repr(e))
-        traceback.print_exc()
-        print("================================")
-        return redirect(url_for("login"))
-    except Exception as e:
         print(
             "================================"
         )
@@ -451,6 +481,12 @@ def signup():
             return redirect(url_for('signup'))
         if password != confirm_password:
             flash("Passwords do not match!")
+            return redirect(url_for('signup'))
+        if len(password) < 12:
+            flash("Password must be at least 12 characters long.", "warning")
+            return redirect(url_for('signup'))
+        if not any(ch.islower() for ch in password) or not any(ch.isupper() for ch in password) or not any(ch.isdigit() for ch in password):
+            flash("Use at least one uppercase letter, one lowercase letter, and one number.", "warning")
             return redirect(url_for('signup'))
         conn = None
         cursor = None
@@ -3792,18 +3828,39 @@ def activity_api():
 from flask import session, redirect, url_for, flash
 from functools import wraps
 def admin_required(view_func=None):
+    """Require a live database-confirmed admin role (not just a session value)."""
     def decorator(func):
         @wraps(func)
         def decorated_view(*args, **kwargs):
-            if not session.get("user_id"):
+            user_id = session.get("user_id")
+            if not user_id:
                 flash("Please login first.", "warning")
                 return redirect(url_for("login"))
-            user_role = str(
-                session.get("role", "")
-            ).strip().lower()
-            if user_role != "admin":
-                flash("Admin access required.", "danger")
-                return redirect(url_for("dashboard"))
+
+            connection = None
+            cursor = None
+            try:
+                connection = get_db_connection()
+                cursor = connection.cursor()
+                cursor.execute(
+                    "SELECT role FROM users WHERE id = %s LIMIT 1",
+                    (user_id,)
+                )
+                row = cursor.fetchone()
+                role = str((row or {}).get("role") or "student").strip().lower()
+                if role != "admin":
+                    session.clear()
+                    flash("Admin access required.", "danger")
+                    return redirect(url_for("dashboard"))
+                session["role"] = "admin"
+            except Exception:
+                app.logger.exception("Admin authorization check failed")
+                abort(503)
+            finally:
+                if cursor:
+                    cursor.close()
+                if connection:
+                    connection.close()
             return func(*args, **kwargs)
         return decorated_view
     if view_func is None:
@@ -6331,8 +6388,8 @@ def settings():
                 confirm_password = request.form.get("confirm_password", "")
                 if not current_password or not new_password or not confirm_password:
                     return redirect(url_for("settings", error="Please fill in all password fields."))
-                if len(new_password) < 8:
-                    return redirect(url_for("settings", error="New password must contain at least 8 characters."))
+                if len(new_password) < 12:
+                    return redirect(url_for("settings", error="New password must contain at least 12 characters."))
                 if new_password != confirm_password:
                     return redirect(url_for("settings", error="New password and confirmation do not match."))
                 if not user.get("password") or not bcrypt.check_password_hash(user["password"], current_password):
@@ -6544,6 +6601,30 @@ def courses():
 
         study_materials = cursor.fetchall()
 
+        cursor.execute("""
+            SELECT
+                id,
+                faculty_name,
+                course_name,
+                semester,
+                subject_name,
+                unit_number,
+                unit_title,
+                chapter_title,
+                notes_content,
+                important_questions,
+                created_at,
+                updated_at
+            FROM academic_notes
+            ORDER BY
+                course_name ASC,
+                semester ASC,
+                subject_name ASC,
+                unit_number ASC
+        """)
+
+        academic_notes = cursor.fetchall()
+
         uploaded_papers = scan_uploaded_pyq_pdfs(
             academic_courses,
             academic_subjects
@@ -6557,7 +6638,7 @@ def courses():
         }
 
         for paper in uploaded_papers:
-            uploaded_path = paper["file_path"].lstrip("/")
+            uploaded_path = paper["file_path"].replace("\\", "/").lstrip("/")
 
             if uploaded_path not in existing_paths:
                 academic_papers.append(paper)
@@ -6593,14 +6674,12 @@ def courses():
 
             courses_by_faculty[faculty_id].append(course)
 
-        pyq_semesters = sorted(
-            {
-                int(paper["semester"])
-                for paper in academic_papers
-                if paper.get("semester")
-                and str(paper["semester"]).isdigit()
-            }
-        )
+        pyq_semesters = sorted({
+            int(paper["semester"])
+            for paper in academic_papers
+            if paper.get("semester")
+            and str(paper["semester"]).isdigit()
+        })
 
         pyq_years = sorted(
             {
@@ -6616,6 +6695,7 @@ def courses():
         total_courses = len(academic_courses)
         total_subjects = len(academic_subjects)
         total_papers = len(academic_papers)
+        total_notes = len(academic_notes)
 
         return render_template(
             "courses.html",
@@ -6623,6 +6703,7 @@ def courses():
             academic_courses=academic_courses,
             academic_subjects=academic_subjects,
             academic_papers=academic_papers,
+            academic_notes=academic_notes,
             study_materials=study_materials,
             subjects_by_course=subjects_by_course,
             papers_by_course=papers_by_course,
@@ -6635,7 +6716,8 @@ def courses():
             total_faculties=total_faculties,
             total_courses=total_courses,
             total_subjects=total_subjects,
-            total_papers=total_papers
+            total_papers=total_papers,
+            total_notes=total_notes
         )
 
     except Exception as e:
@@ -9460,6 +9542,574 @@ def academic_practicals_page(subject_id):
 
     finally:
         connection.close()
+
+@app.route("/academic-notes/<int:note_id>", methods=["GET"])
+@login_required
+def academic_note_detail(note_id):
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("""
+            SELECT id, pattern_name, faculty_name, course_name, semester,
+                   subject_name, unit_number, unit_title, chapter_title,
+                   notes_content, important_questions
+            FROM academic_notes
+            WHERE id = %s
+            LIMIT 1
+        """, (note_id,))
+
+        note = cursor.fetchone()
+        if not note:
+            flash("Study notes not found.", "warning")
+            return redirect(url_for("courses"))
+
+        return render_template("academic_note_detail.html", note=note)
+
+    except Exception:
+        app.logger.exception("Academic note detail page failed")
+        flash("Unable to load these study notes.", "danger")
+        return redirect(url_for("courses"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+@app.route("/admin/subscriptions", methods=["GET", "POST"])
+@login_required
+@admin_required
+def admin_subscriptions():
+
+    from datetime import timedelta
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+        # =====================================
+        # POST ACTIONS
+        # =====================================
+
+        if request.method == "POST":
+
+            action = request.form.get("action", "").strip()
+
+            # ---------------------------------
+            # 1. UPDATE SUBSCRIPTION PLAN
+            # ---------------------------------
+
+            if action == "update_plan":
+
+                plan_name = request.form.get(
+                    "plan_name", ""
+                ).strip()
+
+                price = request.form.get(
+                    "amount", ""
+                ).strip()
+
+                durations = {
+                    "Monthly": 30,
+                    "Yearly": 365
+                }
+
+                if plan_name not in durations:
+                    flash("Invalid subscription plan.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                try:
+                    amount = Decimal(price)
+
+                    if (
+                        not amount.is_finite()
+                        or amount <= 0
+                        or amount > 100000
+                        or amount * 100 != (amount * 100).to_integral_value()
+                    ):
+                        raise ValueError()
+
+                    amount_paise = int(amount * 100)
+
+                except (InvalidOperation, ValueError):
+                    flash("Please enter a valid price.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                cursor.execute("""
+                    INSERT INTO subscription_plans
+                    (plan_name, amount, duration_days, is_active)
+                    VALUES (%s, %s, %s, 1)
+                    ON DUPLICATE KEY UPDATE
+                    amount = VALUES(amount),
+                    duration_days = VALUES(duration_days)
+                """, (
+                    plan_name,
+                    amount_paise,
+                    durations[plan_name]
+                ))
+
+                conn.commit()
+
+                flash(
+                    f"{plan_name} plan updated successfully!",
+                    "success"
+                )
+
+            # ---------------------------------
+            # 2. UPDATE FEATURE ACCESS
+            # ---------------------------------
+
+            elif action == "update_feature":
+
+                feature_id = request.form.get(
+                    "feature_id", type=int
+                )
+
+                access_level = request.form.get(
+                    "access_level", ""
+                ).strip()
+
+                if (
+                    not feature_id
+                    or access_level not in ("free", "premium")
+                ):
+                    flash("Invalid feature settings.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                cursor.execute("""
+                    UPDATE subscription_features
+                    SET access_level = %s
+                    WHERE id = %s
+                """, (access_level, feature_id))
+
+                conn.commit()
+
+                flash("Feature access updated successfully!", "success")
+
+            # ---------------------------------
+            # 3. ENABLE / DISABLE FEATURE
+            # ---------------------------------
+
+            elif action == "toggle_feature":
+
+                feature_id = request.form.get(
+                    "feature_id", type=int
+                )
+
+                enabled = request.form.get("is_enabled")
+
+                if not feature_id or enabled not in ("0", "1"):
+                    flash("Invalid feature settings.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                cursor.execute("""
+                    UPDATE subscription_features
+                    SET is_enabled = %s
+                    WHERE id = %s
+                """, (int(enabled), feature_id))
+
+                conn.commit()
+
+                flash("Feature status updated successfully!", "success")
+
+            # ---------------------------------
+            # 4. GRANT FREE PREMIUM
+            # ---------------------------------
+
+            elif action == "grant_free":
+
+                user_id = request.form.get(
+                    "user_id", type=int
+                )
+
+                duration = request.form.get(
+                    "duration", ""
+                ).strip()
+
+                duration_map = {
+                    "30": 30,
+                    "365": 365,
+                    "lifetime": None
+                }
+
+                if not user_id or duration not in duration_map:
+                    flash("Invalid student or duration.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                # Check student exists
+                cursor.execute("""
+                    SELECT id, role
+                    FROM users
+                    WHERE id = %s
+                    LIMIT 1
+                """, (user_id,))
+
+                student = cursor.fetchone()
+
+                if not student or str(student["role"]).lower() != "student":
+                    flash("Student account not found.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                # Select a plan for subscription record
+                plan_duration = (
+                    365 if duration == "lifetime"
+                    else int(duration)
+                )
+
+                cursor.execute("""
+                    SELECT id
+                    FROM subscription_plans
+                    WHERE duration_days = %s
+                    AND is_active = 1
+                    ORDER BY id ASC
+                    LIMIT 1
+                """, (plan_duration,))
+
+                plan = cursor.fetchone()
+
+                if not plan:
+                    flash(
+                        "Required subscription plan not found. "
+                        "Please create the plan first.",
+                        "danger"
+                    )
+                    return redirect(url_for("admin_subscriptions"))
+
+                starts_at = datetime.now()
+
+                expires_at = (
+                    None
+                    if duration == "lifetime"
+                    else starts_at + timedelta(days=int(duration))
+                )
+
+                # Close previous active subscriptions
+                cursor.execute("""
+                    UPDATE user_subscriptions
+                    SET status = 'revoked'
+                    WHERE user_id = %s
+                    AND status = 'active'
+                """, (user_id,))
+
+                # Create admin-granted subscription
+                cursor.execute("""
+                    INSERT INTO user_subscriptions
+                    (
+                        user_id,
+                        plan_id,
+                        status,
+                        starts_at,
+                        expires_at,
+                        payment_id,
+                        grant_type,
+                        granted_by
+                    )
+                    VALUES (%s, %s, 'active', %s, %s, NULL, 'admin', %s)
+                """, (
+                    user_id,
+                    plan["id"],
+                    starts_at,
+                    expires_at,
+                    session["user_id"]
+                ))
+
+                # Update user's subscription status
+                cursor.execute("""
+                    UPDATE users
+                    SET subscription_status = 'active',
+                        subscription_expiry = %s
+                    WHERE id = %s
+                """, (expires_at, user_id))
+
+                conn.commit()
+
+                flash(
+                    "Free Premium access granted successfully!",
+                    "success"
+                )
+
+            # ---------------------------------
+            # 5. REVOKE SUBSCRIPTION
+            # ---------------------------------
+
+            elif action == "revoke_subscription":
+
+                subscription_id = request.form.get(
+                    "subscription_id", type=int
+                )
+
+                if not subscription_id:
+                    flash("Invalid subscription.", "danger")
+                    return redirect(url_for("admin_subscriptions"))
+
+                cursor.execute("""
+                    SELECT user_id
+                    FROM user_subscriptions
+                    WHERE id = %s
+                    AND status = 'active'
+                    LIMIT 1
+                """, (subscription_id,))
+
+                subscription = cursor.fetchone()
+
+                if not subscription:
+                    flash(
+                        "Active subscription not found.",
+                        "warning"
+                    )
+                    return redirect(url_for("admin_subscriptions"))
+
+                user_id = subscription["user_id"]
+
+                cursor.execute("""
+                    UPDATE user_subscriptions
+                    SET status = 'revoked'
+                    WHERE id = %s
+                """, (subscription_id,))
+
+                # Check whether another valid active subscription exists
+                cursor.execute("""
+                    SELECT expires_at
+                    FROM user_subscriptions
+                    WHERE user_id = %s
+                    AND status = 'active'
+                    AND (expires_at IS NULL OR expires_at > NOW())
+                    ORDER BY starts_at DESC
+                    LIMIT 1
+                """, (user_id,))
+
+                remaining = cursor.fetchone()
+
+                if remaining:
+                    cursor.execute("""
+                        UPDATE users
+                        SET subscription_status = 'active',
+                            subscription_expiry = %s
+                        WHERE id = %s
+                    """, (remaining["expires_at"], user_id))
+                else:
+                    cursor.execute("""
+                        UPDATE users
+                        SET subscription_status = 'free',
+                            subscription_expiry = NULL
+                        WHERE id = %s
+                    """, (user_id,))
+
+                conn.commit()
+
+                flash("Subscription revoked successfully!", "success")
+
+            else:
+                flash("Invalid action.", "danger")
+
+            return redirect(url_for("admin_subscriptions"))
+
+        # =====================================
+        # GET PAGE DATA
+        # =====================================
+
+        # Subscription plans
+        cursor.execute("""
+            SELECT *
+            FROM subscription_plans
+            ORDER BY duration_days ASC
+        """)
+
+        plans = cursor.fetchall() or []
+
+        for plan in plans:
+            plan["amount_rupees"] = (
+                Decimal(str(plan["amount"])) / 100
+            )
+
+        # Feature settings
+        cursor.execute("""
+            SELECT *
+            FROM subscription_features
+            ORDER BY display_order, id
+        """)
+
+        features = cursor.fetchall() or []
+
+        # Student dropdown
+        cursor.execute("""
+            SELECT id, name, email
+            FROM users
+            WHERE LOWER(COALESCE(role, 'student')) = 'student'
+            ORDER BY name ASC
+        """)
+
+        students = cursor.fetchall() or []
+
+        # All subscriptions
+        cursor.execute("""
+            SELECT
+                us.id,
+                us.user_id,
+                us.status,
+                us.starts_at,
+                us.expires_at,
+                us.grant_type,
+                u.name,
+                u.email,
+                sp.plan_name,
+                sp.amount
+            FROM user_subscriptions us
+            JOIN users u ON u.id = us.user_id
+            JOIN subscription_plans sp ON sp.id = us.plan_id
+            ORDER BY us.created_at DESC
+            LIMIT 200
+        """)
+
+        subscribers = cursor.fetchall() or []
+
+        for sub in subscribers:
+            sub["amount"] = (
+                0 if sub["grant_type"] == "admin"
+                else float(sub["amount"] or 0) / 100
+            )
+
+        # Payment history
+        cursor.execute("""
+            SELECT
+                p.id,
+                p.amount,
+                p.gateway_payment_id,
+                p.payment_status,
+                p.created_at,
+                u.name,
+                u.email,
+                sp.plan_name
+            FROM subscription_payments p
+            JOIN users u ON u.id = p.user_id
+            JOIN subscription_plans sp ON sp.id = p.plan_id
+            ORDER BY p.created_at DESC
+            LIMIT 100
+        """)
+
+        payments = cursor.fetchall() or []
+
+        for payment in payments:
+            payment["amount"] = float(payment["amount"] or 0) / 100
+
+        # Dashboard statistics
+        cursor.execute("""
+            SELECT
+                COUNT(DISTINCT user_id) AS total_subscribers,
+                SUM(
+                    CASE
+                        WHEN status = 'active'
+                        AND (expires_at IS NULL OR expires_at > NOW())
+                        THEN 1 ELSE 0
+                    END
+                ) AS active_subscriptions,
+                SUM(
+                    CASE
+                        WHEN grant_type = 'admin'
+                        AND status = 'active'
+                        AND (expires_at IS NULL OR expires_at > NOW())
+                        THEN 1 ELSE 0
+                    END
+                ) AS free_granted,
+                SUM(
+                    CASE
+                        WHEN status = 'expired'
+                        OR (status = 'active' AND expires_at < NOW())
+                        THEN 1 ELSE 0
+                    END
+                ) AS expired_subscriptions
+            FROM user_subscriptions
+        """)
+
+        stats = cursor.fetchone() or {}
+
+        stats = {
+            "total_subscribers": int(stats.get("total_subscribers") or 0),
+            "active_subscriptions": int(stats.get("active_subscriptions") or 0),
+            "free_granted": int(stats.get("free_granted") or 0),
+            "expired_subscriptions": int(stats.get("expired_subscriptions") or 0)
+        }
+
+        return render_template(
+            "admin_subscriptions.html",
+            plans=plans,
+            features=features,
+            students=students,
+            subscribers=subscribers,
+            payments=payments,
+            stats=stats
+        )
+
+    except Exception:
+
+        if conn:
+            conn.rollback()
+
+        app.logger.exception("ADMIN SUBSCRIPTION MANAGEMENT ERROR")
+
+        flash(
+            "Unable to load subscription management. "
+            "Please check the server logs.",
+            "danger"
+        )
+
+        return redirect(url_for("admin_dashboard"))
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        if conn:
+            conn.close()
+@app.route("/pricing")
+@login_required
+def pricing():
+
+    conn = get_db_connection()
+
+    try:
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+
+            # Get active subscription plans
+            cursor.execute("""
+                SELECT *
+                FROM subscription_plans
+                WHERE is_active = 1
+                ORDER BY duration_days ASC
+            """)
+
+            plans = cursor.fetchall()
+
+            # Get enabled premium features
+            cursor.execute("""
+                SELECT *
+                FROM subscription_features
+                WHERE is_enabled = 1
+                ORDER BY display_order ASC
+            """)
+
+            features = cursor.fetchall()
+
+        return render_template(
+            "pricing.html",
+            plans=plans,
+            features=features
+        )
+
+    except Exception:
+        app.logger.exception("PRICING PAGE ERROR")
+        flash("Unable to load pricing page. Please try again.", "danger")
+        return redirect(url_for("dashboard"))
+
+    finally:
+        conn.close()
 
 if __name__ == "__main__":
     port = int(
