@@ -70,6 +70,7 @@ def get_db_connection():
     ca_path = os.getenv("DB_CA", DEFAULT_CA)
     if not os.path.isabs(ca_path):
         ca_path = os.path.join(BASE_DIR, ca_path)
+
     return pymysql.connect(
         host=os.getenv("DB_HOST"),
         port=int(os.getenv("DB_PORT", "4000")),
@@ -77,9 +78,7 @@ def get_db_connection():
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME"),
         cursorclass=pymysql.cursors.DictCursor,
-        ssl={
-            "ca": ca_path
-        },
+        ssl={"ca": ca_path},
         connect_timeout=30,
         read_timeout=30,
         write_timeout=30,
@@ -6013,9 +6012,30 @@ def leaderboard():
             if student["completed_tests"] > 0:
                 leaderboard_data.append(student)
 
+        ranking_scope = request.args.get("scope", "global").strip().lower()
+        if ranking_scope not in ("global", "friends"):
+            ranking_scope = "global"
+
+        if ranking_scope == "friends":
+            if current_user_id:
+                cursor.execute("""
+                    SELECT
+                        CASE WHEN sender_id = %s THEN receiver_id ELSE sender_id END AS friend_id
+                    FROM friend_requests
+                    WHERE (sender_id = %s OR receiver_id = %s)
+                      AND status = 'accepted'
+                """, (current_user_id, current_user_id, current_user_id))
+                friend_ids = {int(row["friend_id"]) for row in (cursor.fetchall() or [])}
+                friend_ids.add(int(current_user_id))
+                leaderboard_data = [student for student in leaderboard_data if int(student["id"]) in friend_ids]
+            else:
+                leaderboard_data = []
+
+        my_stats = None
         for index, student in enumerate(leaderboard_data, start=1):
             student["rank"] = index
-
+            student["level"] = max(1, (student["total_xp"] // 500) + 1)
+            student["xp_to_next_level"] = 500 - (student["total_xp"] % 500)
             if current_user_id and int(student["id"]) == int(current_user_id):
                 my_stats = student
 
@@ -6044,7 +6064,8 @@ def leaderboard():
             total_students=total_students,
             total_tests=total_tests,
             average_score=average_score,
-            active_students=active_students
+            active_students=active_students,
+            ranking_scope=ranking_scope
         )
 
     except Exception as e:
@@ -6057,7 +6078,8 @@ def leaderboard():
             total_students=0,
             total_tests=0,
             average_score=0,
-            active_students=0
+            active_students=0,
+            ranking_scope=request.args.get("scope", "global")
         )
 
     finally:
@@ -6900,6 +6922,8 @@ def friends():
     if not social_login_required():
         return redirect(url_for("login"))
     user_id = social_user_id()
+    search_term = request.args.get("search", "").strip()
+    search_like = f"%{search_term}%"
     conn = get_db_connection()
     cursor = conn.cursor(pymysql.cursors.DictCursor)
     try:
@@ -6942,9 +6966,26 @@ def friends():
                 OR fr.receiver_id=%s
             )
             AND fr.status='accepted'
+            AND (%s = '' OR u.name LIKE %s OR u.email LIKE %s)
             ORDER BY u.name
-        """, (user_id, user_id, user_id))
+        """, (user_id, user_id, user_id, search_term, search_like, search_like))
         friends_list = cursor.fetchall()
+        for friend in friends_list:
+            cursor.execute("""
+                SELECT
+                    COUNT(*) AS completed_tests,
+                    COALESCE(SUM(correct_answers) * 10 + COUNT(*) * 25, 0) AS total_xp,
+                    COALESCE(AVG(percentage), 0) AS average_percentage
+                FROM mock_attempts
+                WHERE user_id = %s
+                  AND status IN ('Submitted', 'Auto Submitted')
+                  AND submitted_at IS NOT NULL
+            """, (friend["id"],))
+            performance = cursor.fetchone() or {}
+            friend["completed_tests"] = int(performance.get("completed_tests") or 0)
+            friend["total_xp"] = int(performance.get("total_xp") or 0)
+            friend["average_percentage"] = round(float(performance.get("average_percentage") or 0), 1)
+
         cursor.execute("""
             SELECT
                 u.id,
@@ -6956,6 +6997,7 @@ def friends():
                 ) AS picture
             FROM users u
             WHERE u.id != %s
+            AND (%s = '' OR u.name LIKE %s OR u.email LIKE %s)
             AND NOT EXISTS (
                 SELECT 1
                 FROM friend_requests fr
@@ -6968,7 +7010,7 @@ def friends():
             )
             ORDER BY u.name
             LIMIT 20
-        """, (user_id, user_id, user_id))
+        """, (user_id, search_term, search_like, search_like, user_id, user_id))
         suggestions = cursor.fetchall()
         return render_template(
             "friends.html",

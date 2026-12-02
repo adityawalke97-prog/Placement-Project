@@ -636,6 +636,16 @@
             </div>
         </section>
 
+        <nav class="lb-scope-tabs" aria-label="Leaderboard scope">
+            <a class="{{ 'active' if ranking_scope == 'global' else '' }}" href="{{ url_for('leaderboard', scope='global') }}">🌍 Global</a>
+            <a class="{{ 'active' if ranking_scope == 'friends' else '' }}" href="{{ url_for('leaderboard', scope='friends') }}">👥 Friends</a>
+        </nav>
+        <style>
+            .lb-scope-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+            .lb-scope-tabs a{padding:10px 16px;border:1px solid #e5e7eb;border-radius:11px;background:#fff;color:#475569;text-decoration:none;font-size:13px;font-weight:800}
+            .lb-scope-tabs a.active{background:#635bff;border-color:#635bff;color:#fff}
+        </style>
+
         <section class="lb-stats">
             <div class="lb-stat-card">
                 <div class="lb-stat-top">

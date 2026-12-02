@@ -390,6 +390,12 @@
 
                 <p>{{ friend.email }}</p>
 
+                <div class="friend-performance" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0;padding:10px;background:#f8fafc;border-radius:10px;">
+                    <div><strong style="display:block;color:#2563eb;">{{ friend.total_xp|default(0) }}</strong><small>XP</small></div>
+                    <div><strong style="display:block;color:#2563eb;">{{ friend.completed_tests|default(0) }}</strong><small>Tests</small></div>
+                    <div><strong style="display:block;color:#2563eb;">{{ friend.average_percentage|default(0) }}%</strong><small>Average</small></div>
+                </div>
+
                 <span class="friend-status">
                     <i class="fas fa-circle"></i>
                     {{ friend.status|default('Student') }}
@@ -403,6 +409,12 @@
                         <i class="fas fa-message"></i>
                         Message
 
+                    </a>
+
+                    <a href="{{ url_for('leaderboard', scope='friends') }}"
+                       class="friend-btn secondary">
+                        <i class="fas fa-chart-line"></i>
+                        Compare
                     </a>
 
                     <a href="/profile/{{ friend.id }}"
