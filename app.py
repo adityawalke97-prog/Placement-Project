@@ -305,87 +305,97 @@ def get_google_redirect_uri():
     )
 @app.route("/login/google")
 def google_login():
-    session.permanent = True
-    redirect_uri = get_google_redirect_uri()
-    print(
-        "GOOGLE REDIRECT URI:",
-        redirect_uri
-    )
-    return google.authorize_redirect(
-        redirect_uri
-    )
+    try:
+        session.permanent = True
+
+        redirect_uri = get_google_redirect_uri()
+
+        print("GOOGLE REDIRECT URI:", redirect_uri)
+
+        return google.authorize_redirect(redirect_uri)
+
+    except Exception as e:
+        app.logger.exception("GOOGLE LOGIN START ERROR: %s", e)
+
+        flash("Unable to start Google Login. Please try again.", "danger")
+        return redirect(url_for("login"))
+
+
 @app.route("/login/google/callback")
 def google_callback():
     conn = None
     cur = None
+
     try:
         token = google.authorize_access_token()
-        print(
-            "GOOGLE TOKEN RECEIVED"
-        )
-        userinfo = token.get(
-            "userinfo"
-        )
+
+        app.logger.info("GOOGLE TOKEN RECEIVED")
+
+        userinfo = token.get("userinfo")
+
         if not userinfo:
-            resp = google.get(
+            response = google.get(
                 "https://openidconnect.googleapis.com/v1/userinfo"
             )
-            resp.raise_for_status()
-            userinfo = resp.json()
-        print(
-            "GOOGLE USERINFO:",
-            userinfo
-        )
+            response.raise_for_status()
+            userinfo = response.json()
+
         name = userinfo.get("name")
         email = userinfo.get("email")
         google_id = userinfo.get("sub")
         picture = userinfo.get("picture")
-        verified = userinfo.get(
-            "email_verified",
-            False
-        )
+        verified = userinfo.get("email_verified", False)
+
         if not email or not google_id:
-            raise Exception(
-                "Google account information incomplete"
-            )
+            raise ValueError("Google account information incomplete")
+
+        if not verified:
+            raise ValueError("Google email is not verified")
+
         conn = get_db_connection()
         cur = conn.cursor()
+
         cur.execute(
             """
             SELECT *
             FROM users
-            WHERE email=%s
+            WHERE email = %s
             LIMIT 1
             """,
             (email,)
         )
+
         user = cur.fetchone()
+
         if user:
             cur.execute(
                 """
                 UPDATE users
                 SET
-                    google_id=%s,
-                    profile_pic=%s,
-                    email_verified=%s,
-                    login_provider='google'
-                WHERE email=%s
+                    google_id = %s,
+                    profile_pic = %s,
+                    email_verified = %s,
+                    login_provider = 'google'
+                WHERE email = %s
                 """,
                 (
                     google_id,
                     picture,
-                    1 if verified else 0,
+                    1,
                     email
                 )
             )
-            conn.commit()
+
             user_id = user["id"]
             user_name = user["name"]
+
         else:
             random_password = secrets.token_hex(32)
+
             hashed_password = bcrypt.generate_password_hash(
                 random_password
             ).decode("utf-8")
+
             cur.execute(
                 """
                 INSERT INTO users
@@ -398,16 +408,7 @@ def google_callback():
                     email_verified,
                     login_provider
                 )
-                VALUES
-                (
-                    %s,
-                    %s,
-                    %s,
-                    %s,
-                    %s,
-                    %s,
-                    'google'
-                )
+                VALUES (%s, %s, %s, %s, %s, %s, 'google')
                 """,
                 (
                     name,
@@ -415,12 +416,12 @@ def google_callback():
                     hashed_password,
                     google_id,
                     picture,
-                    1 if verified else 0
+                    1
                 )
             )
-            conn.commit()
             user_id = cur.lastrowid
             user_name = name
+        conn.commit()
         session.clear()
         session.permanent = True
         session["user_id"] = user_id
@@ -428,24 +429,10 @@ def google_callback():
         session["email"] = email
         session["profile_pic"] = picture
         session["login_provider"] = "google"
-        print(
-            "GOOGLE LOGIN SUCCESS:",
-            email
-        )
-        return redirect(
-            url_for("dashboard")
-        )
+        app.logger.info("GOOGLE LOGIN SUCCESS: %s", email)
+        return redirect(url_for("dashboard"))
     except Exception as e:
-        print(
-            "================================"
-        )
-        print(
-            "GOOGLE LOGIN ERROR:",
-            repr(e)
-        )
-        print(
-            "================================"
-        )
+        app.logger.exception("GOOGLE LOGIN ERROR: %s", e)
         if conn:
             try:
                 conn.rollback()
@@ -455,20 +442,20 @@ def google_callback():
             "Google Login Failed. Please try again.",
             "danger"
         )
-        return redirect(
-            url_for("login")
-        )
+        return redirect(url_for("login"))
     finally:
         if cur:
             try:
                 cur.close()
             except Exception:
                 pass
+
         if conn:
             try:
                 conn.close()
             except Exception:
                 pass
+
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
