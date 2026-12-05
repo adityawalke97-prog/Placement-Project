@@ -27,6 +27,10 @@ import json
 import csv
 import random
 import io
+import base64
+import time
+import urllib.request
+import urllib.error
 from urllib.parse import quote
 from functools import wraps
 from datetime import datetime
@@ -2066,9 +2070,7 @@ def interview_questions():
             )
             params.append(category)
         if level:
-            conditions.append(
-                "level = %s"
-            )
+            conditions.append("difficulty = %s")
             params.append(level)
         if company:
             conditions.append(
@@ -2259,7 +2261,7 @@ def random_interview_question():
             params.append(category)
         if level:
             conditions.append(
-                "level = %s"
+                "difficulty = %s"
             )
             params.append(level)
         where_clause = ""
@@ -2451,9 +2453,7 @@ def interview_search_api():
             )
             params.append(category)
         if level:
-            conditions.append(
-                "level = %s"
-            )
+            conditions.append("difficulty = %s")
             params.append(level)
         where_clause = " AND ".join(
             conditions
@@ -3268,9 +3268,7 @@ def coding_practice():
             )
             params.append(category)
         if level:
-            conditions.append(
-                "level = %s"
-            )
+            conditions.append("difficulty = %s")
             params.append(level)
         where_clause = ""
         if conditions:
@@ -3313,7 +3311,7 @@ def coding_practice():
         """)
         levels = cursor.fetchall()
         return render_template(
-            "coding_practice.html",
+            "coding/index.html",
             questions=questions,
             categories=categories,
             levels=levels,
@@ -3364,7 +3362,7 @@ def coding_question(question_id):
                 url_for("coding_practice")
             )
         return render_template(
-            "coding_question.html",
+            "coding/editor.html",
             question=question
         )
     except Exception:
@@ -3383,6 +3381,159 @@ def coding_question(question_id):
             cursor.close()
         if conn:
             conn.close()
+@app.route(
+    "/api/coding/run",
+    methods=["POST"]
+)
+def run_coding_code():
+    if "user_id" not in session:
+        return jsonify({
+            "success": False,
+            "message": "Please login first."
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+    source_code = data.get("code", "")
+    language = str(data.get("language", "python")).strip().lower()
+    stdin_value = data.get("stdin", "")
+
+    if not isinstance(source_code, str) or not source_code.strip():
+        return jsonify({
+            "success": False,
+            "message": "Write code before running it."
+        }), 400
+
+    if len(source_code) > 50000:
+        return jsonify({
+            "success": False,
+            "message": "Code is too large. Maximum allowed size is 50 KB."
+        }), 413
+
+    if not isinstance(stdin_value, str) or len(stdin_value) > 20000:
+        return jsonify({
+            "success": False,
+            "message": "Custom input is too large."
+        }), 400
+
+    language_ids = {
+        "c": 50,
+        "cpp": 54,
+        "c++": 54,
+        "java": 62,
+        "python": 71,
+        "python3": 71,
+        "javascript": 63,
+        "js": 63
+    }
+
+    language_id = language_ids.get(language)
+    if not language_id:
+        return jsonify({
+            "success": False,
+            "message": "Unsupported language. Choose C, C++, Java, Python or JavaScript."
+        }), 400
+
+    judge0_url = os.getenv(
+        "JUDGE0_URL",
+        "https://ce.judge0.com"
+    ).strip().rstrip("/")
+    api_key = os.getenv("JUDGE0_API_KEY", "").strip()
+
+    payload = {
+        "language_id": language_id,
+        "source_code": base64.b64encode(source_code.encode("utf-8")).decode("ascii"),
+        "stdin": base64.b64encode(stdin_value.encode("utf-8")).decode("ascii")
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+    }
+    if api_key:
+        headers["X-RapidAPI-Key"] = api_key
+        headers["X-RapidAPI-Host"] = os.getenv(
+            "JUDGE0_RAPIDAPI_HOST",
+            "judge0-ce.p.rapidapi.com"
+        )
+
+    def judge0_request(url, method="GET", body=None):
+        request_data = None
+        request_headers = dict(headers)
+        if body is not None:
+            request_data = json.dumps(body).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=request_data,
+            headers=request_headers,
+            method=method
+        )
+        with urllib.request.urlopen(req, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    try:
+        submission = judge0_request(
+            judge0_url + "/submissions?base64_encoded=true&wait=false",
+            method="POST",
+            body=payload
+        )
+        token = submission.get("token")
+        if not token:
+            return jsonify({
+                "success": False,
+                "message": "Compiler did not return a submission token."
+            }), 502
+
+        result = None
+        for _ in range(15):
+            time.sleep(1)
+            result = judge0_request(
+                judge0_url + "/submissions/" + quote(token) + "?base64_encoded=true&fields=stdout,stderr,compile_output,message,status,time,memory"
+            )
+            status = (result.get("status") or {}).get("id", 0)
+            if status not in (1, 2):
+                break
+
+        if not result or (result.get("status") or {}).get("id") in (1, 2):
+            return jsonify({
+                "success": True,
+                "status": "Processing",
+                "message": "Code is taking longer than expected. Please run it again in a moment."
+            })
+
+        def decode_output(value):
+            if not value:
+                return ""
+            try:
+                return base64.b64decode(value).decode("utf-8", errors="replace")
+            except Exception:
+                return str(value)
+
+        status_info = result.get("status") or {}
+        return jsonify({
+            "success": True,
+            "status": status_info.get("description", "Finished"),
+            "stdout": decode_output(result.get("stdout")),
+            "stderr": decode_output(result.get("stderr")),
+            "compile_output": decode_output(result.get("compile_output")),
+            "message": decode_output(result.get("message")),
+            "time": result.get("time"),
+            "memory": result.get("memory")
+        })
+    except urllib.error.HTTPError as error:
+        error_text = error.read().decode("utf-8", errors="replace")
+        app.logger.error("Judge0 HTTP error %s: %s", error.code, error_text[:1000])
+        return jsonify({
+            "success": False,
+            "message": "Compiler service rejected the request. Check Judge0 configuration and try again."
+        }), 502
+    except Exception:
+        app.logger.exception("Coding compiler error")
+        return jsonify({
+            "success": False,
+            "message": "Compiler service is temporarily unavailable. Please try again."
+        }), 502
+
+
 @app.route(
     "/api/coding/submit",
     methods=["POST"]

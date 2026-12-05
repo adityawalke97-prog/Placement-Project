@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -903,6 +902,11 @@
                 Mock Tests
             </a>
 
+            <a href="/coding" class="portal-nav-link" data-path="/coding">
+                <i class="fa-solid fa-code"></i>
+                Coding Practice
+            </a>
+
             <a href="/interview_questions" class="portal-nav-link" data-path="/interview_questions">
                 <i class="fa-solid fa-comments"></i>
                 Interview
@@ -923,10 +927,10 @@
                 Leaderboard
             </a>
 
-<!--            <a href="/pricing" class="portal-nav-link" data-path="/pricing">-->
-<!--                <i class="fa-solid fa-crown"></i>-->
-<!--                Upgrade to Premium-->
-<!--            </a>-->
+            <!--            <a href="/pricing" class="portal-nav-link" data-path="/pricing">-->
+            <!--                <i class="fa-solid fa-crown"></i>-->
+            <!--                Upgrade to Premium-->
+            <!--            </a>-->
 
         </nav>
 
@@ -1059,7 +1063,10 @@
             <i class="fa-solid fa-house"></i>
             Dashboard
         </a>
-
+        <a href="/coding" data-path="/coding">
+            <i class="fa-solid fa-code"></i>
+            Coding Practice
+        </a>
         <a href="/courses" data-path="/courses">
             <i class="fa-solid fa-book-open"></i>
             Courses
@@ -1069,6 +1076,8 @@
             <i class="fa-solid fa-file-circle-check"></i>
             Mock Tests
         </a>
+
+
 
         <a href="/interview_questions" data-path="/interview_questions">
             <i class="fa-solid fa-comments"></i>
@@ -1090,11 +1099,11 @@
             Leaderboard
         </a>
 
-<!--        &lt;!&ndash; PREMIUM LINK &ndash;&gt;-->
-<!--        <a href="/pricing" data-path="/pricing">-->
-<!--            <i class="fa-solid fa-crown"></i>-->
-<!--            Upgrade to Premium-->
-<!--        </a>-->
+        <!--        &lt;!&ndash; PREMIUM LINK &ndash;&gt;-->
+        <!--        <a href="/pricing" data-path="/pricing">-->
+        <!--            <i class="fa-solid fa-crown"></i>-->
+        <!--            Upgrade to Premium-->
+        <!--        </a>-->
 
         <div class="mobile-nav-divider"></div>
 
@@ -1177,12 +1186,13 @@
             <a href="/courses">Courses</a>
             <a href="/leaderboard">Leaderboard</a>
             <a href="/resume_builder">Resume Builder</a>
-<!--            <a href="/pricing">Upgrade to Premium</a>-->
+            <!--            <a href="/pricing">Upgrade to Premium</a>-->
         </div>
 
         <div class="footer-column">
             <h4>Preparation</h4>
             <a href="{{ url_for('mock_test_dashboard') }}">Mock Tests</a>
+            <a href="/coding">Coding Practice</a>
             <a href="/interview_questions">Interview Questions</a>
             <a href="/communication">Communication</a>
             <a href="/notifications">Notifications</a>
@@ -1409,20 +1419,15 @@
                     </div>
                 </a>
             `;
-
             }).join("");
-
         } catch (error) {
-
             list.innerHTML = `
             <div class="empty-notifications">
                 Unable to load notifications
             </div>
         `;
-
         }
     }
-
     function escapeNotificationText(value) {
         return String(value).replace(/[&<>"']/g, function (character) {
             return {
@@ -1434,32 +1439,20 @@
             }[character];
         });
     }
-
     function safeNotificationLink(value) {
-
         const fallback = "/notifications";
-
         if (!value) return fallback;
-
         try {
-
             const url = new URL(value, window.location.origin);
-
             if (url.origin !== window.location.origin) {
                 return fallback;
             }
-
             return url.pathname + url.search + url.hash;
-
         } catch (error) {
-
             return fallback;
-
         }
     }
 </script>
-
 {% block js %}{% endblock %}
-
 </body>
 </html>

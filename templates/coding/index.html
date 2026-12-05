@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+
+{% block title %}Coding Practice | PlacementPro{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/coding.css') }}">
+
+<div class="coding-container">
+
+    <section class="coding-hero">
+        <div>
+            <span class="coding-label">PLACEMENTPRO LEARNING</span>
+            <h1>Master Coding Skills</h1>
+            <p>Practice programming, solve problems and improve your coding skills.</p>
+
+            <a href="{{ url_for('coding_practice') }}" class="coding-primary-btn">
+                Start Coding <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="coding-hero-icon">
+            <i class="fas fa-code"></i>
+        </div>
+    </section>
+
+    <section class="coding-stats">
+
+        <div class="coding-stat-card">
+            <div class="stat-icon purple"><i class="fas fa-book"></i></div>
+            <div>
+                <h2>{{ questions|length }}</h2>
+                <p>Available Problems</p>
+            </div>
+        </div>
+
+        <div class="coding-stat-card">
+            <div class="stat-icon green"><i class="fas fa-code"></i></div>
+            <div>
+                <h2>5</h2>
+                <p>Programming Languages</p>
+            </div>
+        </div>
+
+        <div class="coding-stat-card">
+            <div class="stat-icon orange"><i class="fas fa-laptop-code"></i></div>
+            <div>
+                <h2>Online</h2>
+                <p>Code Compiler</p>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="coding-languages-section">
+
+        <div class="coding-section-heading">
+            <div>
+                <h2>Choose Your Language</h2>
+                <p>Select a language in the coding editor.</p>
+            </div>
+        </div>
+
+        <div class="language-grid">
+
+            <a href="{{ url_for('coding_practice') }}" class="language-card">
+                <div class="language-icon c-icon">C</div>
+                <h3>C Programming</h3>
+                <p>Practice fundamentals and logic building.</p>
+                <span>View Problems <i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ url_for('coding_practice') }}" class="language-card">
+                <div class="language-icon cpp-icon">C++</div>
+                <h3>C++</h3>
+                <p>Learn object-oriented programming.</p>
+                <span>View Problems <i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ url_for('coding_practice') }}" class="language-card">
+                <div class="language-icon java-icon">Java</div>
+                <h3>Java Programming</h3>
+                <p>Improve your Java development skills.</p>
+                <span>View Problems <i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ url_for('coding_practice') }}" class="language-card">
+                <div class="language-icon python-icon"><i class="fab fa-python"></i></div>
+                <h3>Python</h3>
+                <p>Practice Python programming problems.</p>
+                <span>View Problems <i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ url_for('coding_practice') }}" class="language-card">
+                <div class="language-icon js-icon">JS</div>
+                <h3>JavaScript</h3>
+                <p>Build your programming logic.</p>
+                <span>View Problems <i class="fas fa-arrow-right"></i></span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <section class="coding-problems-section" id="practice-problems">
+
+        <div class="coding-section-heading">
+            <div>
+                <h2>Practice Problems</h2>
+                <p>Improve your problem-solving skills.</p>
+            </div>
+
+            <form method="GET" action="{{ url_for('coding_practice') }}">
+                <select name="level" onchange="this.form.submit()">
+                    <option value="">All Difficulties</option>
+
+                    <option value="Easy" {% if selected_level == 'Easy' %}selected{% endif %}>
+                    Easy
+                    </option>
+
+                    <option value="Medium" {% if selected_level == 'Medium' %}selected{% endif %}>
+                    Medium
+                    </option>
+
+                    <option value="Hard" {% if selected_level == 'Hard' %}selected{% endif %}>
+                    Hard
+                    </option>
+                </select>
+            </form>
+        </div>
+
+        <div class="problem-list">
+
+            {% for question in questions %}
+
+            <div class="problem-card">
+
+                <div class="problem-number">
+                    {{ "%02d"|format(question.id) }}
+                </div>
+
+                <div class="problem-details">
+                    <h3>{{ question.title }}</h3>
+                    <p>{{ question.category or 'Programming' }}</p>
+                </div>
+
+                <span class="difficulty-badge {{ (question.difficulty or 'Easy')|lower }}">
+                    {{ question.difficulty or 'Easy' }}
+                </span>
+
+                <a href="{{ url_for('coding_question', question_id=question.id) }}"
+                   class="problem-solve-btn">
+                    Solve <i class="fas fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            {% else %}
+
+            <div class="coding-empty">
+                <i class="fas fa-search"></i>
+                <h3>No problems found</h3>
+                <p>Try another difficulty filter or add coding questions.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

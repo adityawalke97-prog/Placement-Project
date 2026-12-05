@@ -1,0 +1,263 @@
+{% extends "layout.html" %}
+
+{% block title %}Online Compiler | PlacementPro{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/coding.css') }}">
+
+<div class="editor-page">
+
+    <div class="editor-topbar">
+
+        <a href="{{ url_for('coding.index') }}" class="back-coding">
+            <i class="fas fa-arrow-left"></i> Coding Practice
+        </a>
+
+        <div class="editor-controls">
+
+            <select id="languageSelect">
+                {% for key, value in languages.items() %}
+                <option value="{{ key }}" {% if language == key %}selected{% endif %}>
+                    {{ value.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="button" id="resetCode" class="editor-reset-btn">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+
+            <button type="button" id="runCode" class="editor-run-btn">
+                <i class="fas fa-play"></i> Run Code
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="editor-workspace">
+
+        <aside class="problem-sidebar">
+
+            <div class="problem-sidebar-heading">
+                <span>PROBLEM DETAILS</span>
+            </div>
+
+            <div class="problem-content">
+
+                <span class="difficulty-badge {{ problem.difficulty|lower }}">
+                    {{ problem.difficulty }}
+                </span>
+
+                <h2>{{ problem.title }}</h2>
+
+                <p>{{ problem.description }}</p>
+
+                <div class="problem-example">
+                    <h4>Sample Input</h4>
+                    <pre>{{ problem.input if problem.input else 'No input required' }}</pre>
+                </div>
+
+                <div class="problem-example">
+                    <h4>Expected Output</h4>
+                    <pre>{{ problem.output }}</pre>
+                </div>
+
+                <div class="problem-note">
+                    <i class="fas fa-lightbulb"></i>
+                    Write your solution and click Run Code to execute it.
+                </div>
+
+            </div>
+
+        </aside>
+
+        <section class="editor-main">
+
+            <div class="editor-heading">
+                <span><i class="fas fa-code"></i> Code Editor</span>
+                <span id="editorStatus">Ready</span>
+            </div>
+
+            <div id="monacoEditor"></div>
+
+            <div class="input-section">
+                <div class="input-heading">
+                    <h3><i class="fas fa-terminal"></i> Custom Input</h3>
+                </div>
+
+                <textarea id="customInput" placeholder="Enter your input here...">{{ problem.input }}</textarea>
+            </div>
+
+            <div class="output-section">
+
+                <div class="output-heading">
+                    <h3><i class="fas fa-desktop"></i> Output Console</h3>
+                    <button type="button" id="clearOutput">Clear</button>
+                </div>
+
+                <div id="outputConsole">
+                    <span class="output-placeholder">Your program output will appear here...</span>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+
+<script>
+    const starterCode = {{ starter_code|tojson }};
+    const selectedLanguage = {{ language|tojson }};
+    const problemId = {{ problem.id|tojson }};
+
+    let editor;
+    let originalCode = starterCode;
+
+    const languageMap = {
+        c: "c",
+        cpp: "cpp",
+        java: "java",
+        python: "python",
+        javascript: "javascript"
+    };
+
+    require.config({
+        paths: {
+            vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"
+        }
+    });
+
+    require(["vs/editor/editor.main"], function () {
+
+        editor = monaco.editor.create(
+            document.getElementById("monacoEditor"),
+            {
+                value: starterCode,
+                language: languageMap[selectedLanguage],
+                theme: "vs-dark",
+                automaticLayout: true,
+                fontSize: 14,
+                minimap: { enabled: false },
+                scrollBeyondLastLine: false,
+                roundedSelection: true,
+                padding: { top: 15 },
+                tabSize: 4
+            }
+        );
+
+    });
+
+    document.getElementById("languageSelect").addEventListener("change", function () {
+        const language = this.value;
+        const url = new URL(window.location.href);
+        url.searchParams.set("language", language);
+        window.location.href = url.toString();
+    });
+
+    document.getElementById("resetCode").addEventListener("click", function () {
+        if (editor) {
+            editor.setValue(originalCode);
+        }
+    });
+
+    document.getElementById("clearOutput").addEventListener("click", function () {
+        document.getElementById("outputConsole").innerHTML =
+            '<span class="output-placeholder">Your program output will appear here...</span>';
+    });
+
+    document.getElementById("runCode").addEventListener("click", async function () {
+
+        if (!editor) {
+            return;
+        }
+
+        const button = this;
+        const output = document.getElementById("outputConsole");
+        const status = document.getElementById("editorStatus");
+
+        const sourceCode = editor.getValue();
+        const language = document.getElementById("languageSelect").value;
+        const stdin = document.getElementById("customInput").value;
+
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+
+        status.textContent = "Executing";
+        output.textContent = "Running your program...";
+
+        try {
+
+            const response = await fetch("{{ url_for('coding.run_code') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    source_code: sourceCode,
+                    language: language,
+                    stdin: stdin
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Execution failed.");
+            }
+
+            status.textContent = result.status;
+
+            let outputText = "";
+
+            if (result.stdout) {
+                outputText += result.stdout;
+            }
+
+            if (result.compile_output) {
+                outputText += "\n\nCOMPILATION OUTPUT:\n" + result.compile_output;
+            }
+
+            if (result.stderr) {
+                outputText += "\n\nERROR:\n" + result.stderr;
+            }
+
+            if (result.message) {
+                outputText += "\n\nMESSAGE:\n" + result.message;
+            }
+
+            if (!outputText.trim()) {
+                outputText = "Program executed. No output produced.";
+            }
+
+            output.textContent = outputText;
+
+            if (result.time !== null) {
+                output.textContent += "\n\nExecution Time: " + result.time + " sec";
+            }
+
+            if (result.memory !== null) {
+                output.textContent += "\nMemory: " + result.memory + " KB";
+            }
+
+        } catch (error) {
+
+            status.textContent = "Error";
+            output.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-play"></i> Run Code';
+
+        }
+
+    });
+</script>
+
+{% endblock %}
