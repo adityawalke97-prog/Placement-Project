@@ -1,0 +1,667 @@
+
+{% extends "admin_layout.html" %}
+
+{% block title %}Student Profile | PlacementPro Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-page {
+        width: 100%;
+        color: var(--ink);
+    }
+
+    .profile-page * {
+        box-sizing: border-box;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #625cf5;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: #4338ca;
+    }
+
+    .profile-hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 32px;
+        border-radius: 20px;
+        background: linear-gradient(115deg, #172554, #3730a3, #6d28d9);
+        color: white;
+        margin-bottom: 22px;
+        box-shadow: 0 15px 35px rgba(79,70,229,.16);
+    }
+
+    .profile-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        right: -65px;
+        top: -130px;
+        background: rgba(255,255,255,.08);
+    }
+
+    .profile-avatar {
+        width: 94px;
+        height: 94px;
+        flex: 0 0 94px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 25px;
+        border: 3px solid rgba(255,255,255,.4);
+        background: rgba(255,255,255,.16);
+        font-size: 36px;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-hero-info {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+    }
+
+    .profile-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255,255,255,.15);
+        padding: 7px 11px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        margin-bottom: 12px;
+    }
+
+    .profile-hero h1 {
+        font-size: clamp(22px, 3vw, 30px);
+        margin: 0 0 9px;
+        letter-spacing: -.7px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-email {
+        font-size: 13px;
+        color: rgba(255,255,255,.8);
+        margin-bottom: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .profile-meta span {
+        font-size: 11px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: rgba(255,255,255,.13);
+        color: white;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 27px 0 15px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .section-heading p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 15px;
+    }
+
+    .profile-stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 19px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .profile-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(28,39,70,.1);
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 17px;
+    }
+
+    .stat-top span {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+    }
+
+    .stat-icon {
+        height: 38px;
+        width: 38px;
+        flex: 0 0 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #f0efff;
+        color: #625cf5;
+    }
+
+    .stat-icon.green {
+        background: #e9f9f1;
+        color: #16a36f;
+    }
+
+    .stat-icon.orange {
+        background: #fff4e6;
+        color: #e99518;
+    }
+
+    .stat-icon.blue {
+        background: #eaf2ff;
+        color: #4388f5;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-description {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 7px;
+    }
+
+    .profile-content-grid {
+        display: grid;
+        grid-template-columns: 1.3fr .7fr;
+        gap: 17px;
+        margin-top: 18px;
+        align-items: start;
+    }
+
+    .profile-panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 22px;
+    }
+
+    .panel-title-icon {
+        height: 38px;
+        width: 38px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: #f0efff;
+        color: #625cf5;
+    }
+
+    .panel-title h3 {
+        font-size: 14px;
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .panel-title p {
+        font-size: 10px;
+        margin: 4px 0 0;
+        color: var(--muted);
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 22px 18px;
+    }
+
+    .info-item {
+        min-width: 0;
+    }
+
+    .info-item label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .info-item strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .activity-highlight {
+        background: linear-gradient(135deg,#eef2ff,#f5f3ff);
+        border: 1px solid #e5e7ff;
+        border-radius: 14px;
+        padding: 19px;
+        margin-bottom: 17px;
+    }
+
+    .activity-highlight label {
+        color: #635bca;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .activity-highlight h2 {
+        color: #3730a3;
+        font-size: 29px;
+        margin: 10px 0 5px;
+        letter-spacing: -1px;
+    }
+
+    .activity-highlight p {
+        font-size: 10px;
+        color: #7774a7;
+        margin: 0;
+    }
+
+    .activity-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+    }
+
+    .activity-detail:last-child {
+        border-bottom: 0;
+    }
+
+    .activity-detail span {
+        color: var(--muted);
+    }
+
+    .activity-detail strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .role-chip {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #f0efff;
+        color: #625cf5;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .profile-footer {
+        margin-top: 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    @media(max-width:1100px) {
+        .profile-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .profile-content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width:600px) {
+        .profile-hero {
+            padding: 22px;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            flex-basis: 65px;
+            border-radius: 18px;
+            font-size: 25px;
+        }
+
+        .profile-stats {
+            gap: 10px;
+        }
+
+        .profile-stat {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-panel {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="profile-page">
+
+    <a href="{{ url_for('admin_users') }}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Users
+    </a>
+
+    <!-- PROFILE HEADER -->
+    <section class="profile-hero">
+
+        <div class="profile-avatar">
+            {% if user.profile_pic %}
+            <img
+                    src="{{ url_for('static', filename=user.profile_pic) }}"
+                    alt="User Profile">
+            {% else %}
+            {{ (user.name or 'U')[:1]|upper }}
+            {% endif %}
+        </div>
+
+        <div class="profile-hero-info">
+
+            <div class="profile-label">
+                <i class="fa-solid fa-circle-check"></i>
+                USER PROFILE
+            </div>
+
+            <h1>{{ user.name or 'Unnamed User' }}</h1>
+
+            <div class="profile-email">
+                <i class="fa-regular fa-envelope"></i>
+                {{ user.email or 'Email unavailable' }}
+            </div>
+
+            <div class="profile-meta">
+                <span>
+                    <i class="fa-solid fa-hashtag"></i>
+                    ID: {{ user.id }}
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-user-shield"></i>
+                    {{ user.role or 'Student' }}
+                </span>
+
+                <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    Joined: {{ user.created_at or 'N/A' }}
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PERFORMANCE STATISTICS -->
+    <div class="section-heading">
+        <div>
+            <h2>Performance Overview</h2>
+            <p>Student learning and test performance summary</p>
+        </div>
+    </div>
+
+    <section class="profile-stats">
+
+        <div class="profile-stat">
+            <div class="stat-top">
+                <span>Total Active Time</span>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+
+            <div class="stat-value">{{ activity_time }}</div>
+            <div class="stat-description">Recorded learning activity</div>
+        </div>
+
+        <div class="profile-stat">
+            <div class="stat-top">
+                <span>Test Attempts</span>
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+            </div>
+
+            <div class="stat-value">{{ stats.total_attempts or 0 }}</div>
+            <div class="stat-description">Total recorded test attempts</div>
+        </div>
+
+        <div class="profile-stat">
+            <div class="stat-top">
+                <span>Average Score</span>
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+            </div>
+
+            <div class="stat-value">
+                {{ "%.1f"|format(stats.average_percentage or 0) }}%
+            </div>
+            <div class="stat-description">Average test percentage</div>
+        </div>
+
+        <div class="profile-stat">
+            <div class="stat-top">
+                <span>Best Score</span>
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+            </div>
+
+            <div class="stat-value">
+                {{ "%.1f"|format(stats.best_percentage or 0) }}%
+            </div>
+            <div class="stat-description">Highest recorded percentage</div>
+        </div>
+
+    </section>
+
+    <!-- DETAILS -->
+    <div class="section-heading">
+        <div>
+            <h2>Student Information</h2>
+            <p>Personal details and account activity</p>
+        </div>
+    </div>
+
+    <section class="profile-content-grid">
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="profile-panel">
+
+            <div class="panel-title">
+                <div class="panel-title-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div>
+                    <h3>Personal Information</h3>
+                    <p>Registered user details</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <label>Full Name</label>
+                    <strong>{{ user.name or 'Not available' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Email Address</label>
+                    <strong>{{ user.email or 'Not available' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>User ID</label>
+                    <strong>#{{ user.id }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Account Role</label>
+                    <strong>
+                        <span class="role-chip">
+                            {{ user.role or 'Student' }}
+                        </span>
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Age</label>
+                    <strong>{{ user.age or 'Not provided' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Address</label>
+                    <strong>{{ user.address or 'Not provided' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Account Created</label>
+                    <strong>{{ user.created_at or 'Not available' }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <label>Last Active</label>
+                    <strong>{{ user.last_active or 'No activity recorded' }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ACTIVITY INFORMATION -->
+        <div class="profile-panel">
+
+            <div class="panel-title">
+                <div class="panel-title-icon">
+                    <i class="fa-solid fa-chart-simple"></i>
+                </div>
+
+                <div>
+                    <h3>Activity Summary</h3>
+                    <p>Recorded account activity</p>
+                </div>
+            </div>
+
+            <div class="activity-highlight">
+                <label>
+                    <i class="fa-solid fa-stopwatch"></i>
+                    Total Active Duration
+                </label>
+
+                <h2>{{ activity_time }}</h2>
+
+                <p>Total recorded activity duration</p>
+            </div>
+
+            <div class="activity-detail">
+                <span>Last Active</span>
+                <strong>{{ user.last_active or 'Not available' }}</strong>
+            </div>
+
+            <div class="activity-detail">
+                <span>Account Role</span>
+                <strong>{{ user.role or 'Student' }}</strong>
+            </div>
+
+            <div class="activity-detail">
+                <span>Total Attempts</span>
+                <strong>{{ stats.total_attempts or 0 }}</strong>
+            </div>
+
+            <div class="activity-detail">
+                <span>Average Percentage</span>
+                <strong>
+                    {{ "%.1f"|format(stats.average_percentage or 0) }}%
+                </strong>
+            </div>
+
+            <div class="activity-detail">
+                <span>Best Percentage</span>
+                <strong>
+                    {{ "%.1f"|format(stats.best_percentage or 0) }}%
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="profile-footer">
+        PlacementPro Admin Control Center · Student Profile
+    </div>
+
+</div>
+
+{% endblock %}

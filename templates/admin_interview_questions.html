@@ -1,541 +1,186 @@
 {% extends "admin_layout.html" %}
 
 {% block title %}Interview Questions | Admin{% endblock %}
-
 {% set active_admin_page = 'interview' %}
 
 {% block admin_content %}
-
 <style>
-    .aiq-page {
-        max-width: 1380px;
-        margin: 0 auto;
-        padding: 8px 0 32px;
-        color: #172033;
-    }
-
-    .aiq-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 14px;
-        flex-wrap: wrap;
-        margin-bottom: 22px;
-    }
-
-    .aiq-kicker {
-        font-size: .76rem;
-        font-weight: 800;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-        color: #635bff;
-    }
-
-    .aiq-title {
-        font-size: clamp(1.65rem, 3vw, 2.2rem);
-        font-weight: 800;
-        margin: 5px 0;
-    }
-
-    .aiq-sub {
-        color: #64748b;
-        margin: 0;
-    }
-
-    .aiq-card {
-        background: #fff;
-        border: 1px solid #e8eaf2;
-        border-radius: 18px;
-        box-shadow: 0 8px 28px rgba(22,34,60,.055);
-        padding: 20px;
-        margin-bottom: 18px;
-    }
-
-    .aiq-btn {
-        border: 0;
-        border-radius: 10px;
-        padding: 10px 15px;
-        font-weight: 700;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        font: inherit;
-        font-size: .9rem;
-    }
-
-    .aiq-primary {
-        background: #635bff;
-        color: #fff;
-    }
-
-    .aiq-primary:hover {
-        background: #5148e5;
-        color: #fff;
-    }
-
-    .aiq-light {
-        background: #eef0ff;
-        color: #5148e5;
-    }
-
-    .aiq-danger {
-        background: #fff0f0;
-        color: #c62828;
-    }
-
-    .aiq-label {
-        display: block;
-        font-size: .82rem;
-        font-weight: 700;
-        color: #475569;
-        margin-bottom: 6px;
-    }
-
-    .aiq-control {
-        display: block;
-        width: 100%;
-        min-height: 42px;
-        border: 1px solid #dfe3ed;
-        border-radius: 10px;
-        padding: 9px 12px;
-        background: #fff;
-        color: #172033;
-        font: inherit;
-    }
-
-    .aiq-control:focus {
-        outline: none;
-        border-color: #817bff;
-        box-shadow: 0 0 0 3px rgba(99,91,255,.12);
-    }
-
-    textarea.aiq-control {
-        resize: vertical;
-    }
-
-    .aiq-item {
-        border: 1px solid #e9edf4;
-        border-radius: 14px;
-        padding: 16px;
-        margin-bottom: 12px;
-    }
-
-    .aiq-question {
-        font-weight: 750;
-        font-size: 1rem;
-        margin-bottom: 8px;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .aiq-answer {
-        color: #475569;
-        white-space: pre-wrap;
-        font-size: .92rem;
-        overflow-wrap: anywhere;
-    }
-
-    .aiq-tags {
-        display: flex;
-        gap: 7px;
-        flex-wrap: wrap;
-        margin-top: 12px;
-    }
-
-    .aiq-tag {
-        background: #f1f3ff;
-        color: #5148e5;
-        border-radius: 99px;
-        padding: 5px 10px;
-        font-size: .75rem;
-        font-weight: 750;
-    }
-
-    .aiq-section-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 16px;
-    }
-
-    .aiq-section-head h2 {
-        font-size: 1.1rem;
-        font-weight: 800;
-        margin: 0 0 4px;
-    }
-
-    .aiq-muted {
-        color: #64748b;
-        font-size: .85rem;
-        margin: 0;
-    }
-
-    .aiq-form-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-    }
-
-    .aiq-field {
-        min-width: 0;
-    }
-
-    .aiq-full {
-        grid-column: 1 / -1;
-    }
-
-    .aiq-form-actions {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .aiq-count {
-        background: #f1f3ff;
-        color: #5148e5;
-        border-radius: 99px;
-        padding: 6px 11px;
-        font-size: .78rem;
-        font-weight: 800;
-    }
-
-    .aiq-empty {
-        text-align: center;
-        color: #64748b;
-        padding: 38px 12px;
-    }
-
-    .aiq-item-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    @media(max-width:760px) {
-        .aiq-form-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media(max-width:540px) {
-        .aiq-page {
-            padding: 4px 0 24px;
-        }
-
-        .aiq-card {
-            padding: 15px;
-        }
-
-        .aiq-form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .aiq-full,
-        .aiq-form-actions {
-            grid-column: auto;
-        }
-
-        .aiq-form-actions .aiq-btn {
-            width: 100%;
-        }
-    }
+    .iq-page{max-width:1380px;margin:0 auto;padding:8px 0 34px;color:var(--text-main,#202238)}
+    .iq-head,.iq-section-head,.iq-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+    .iq-head{margin-bottom:22px;align-items:center}
+    .iq-kicker{font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7965e8}
+    .iq-title{font-size:clamp(1.6rem,3vw,2.15rem);font-weight:850;margin:5px 0}
+    .iq-sub,.iq-muted{color:var(--text-muted,#73758a);margin:0}
+    .iq-muted{font-size:.86rem}
+    .iq-card{background:var(--bg-card,#fff);color:var(--text-main,#202238);border:1px solid var(--border-color,#e8eaf2);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow,0 8px 28px rgba(22,34,60,.05))}
+    .iq-section-head{align-items:center;margin-bottom:16px}
+    .iq-section-head h2{font-size:1.08rem;font-weight:800;margin:0 0 4px}
+    .iq-btn{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-size:.9rem;font-weight:750;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+    .iq-primary{background:#705be7;color:#fff}.iq-primary:hover{background:#5d49d1;color:#fff}
+    .iq-soft{background:rgba(117,96,231,.12);color:#705be7}
+    .iq-danger{background:rgba(220,65,65,.11);color:#c43e48}
+    .iq-label{display:block;font-size:.83rem;font-weight:750;margin-bottom:7px;color:var(--text-main,#41445a)}
+    .iq-control{display:block;width:100%;min-height:43px;border:1px solid var(--border-color,#dfe3ed);border-radius:10px;padding:10px 12px;background:var(--input-bg,var(--bg-card,#fff));color:var(--text-main,#202238);font:inherit;box-sizing:border-box}
+    .iq-control:focus{outline:none;border-color:#8878ef;box-shadow:0 0 0 3px rgba(112,91,231,.13)}
+    textarea.iq-control{resize:vertical;min-height:100px}
+    .iq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .iq-full{grid-column:1/-1}
+    .iq-hint{font-size:.78rem;color:var(--text-muted,#77798c);margin-top:6px}
+    .iq-optional{border:1px solid var(--border-color,#e8eaf2);border-radius:12px;padding:13px 15px;margin-top:16px;background:rgba(120,105,180,.035)}
+    .iq-optional summary{font-weight:750;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .iq-optional summary::-webkit-details-marker{display:none}
+    .iq-optional summary:after{content:'＋';font-size:1.15rem;color:#7965e8}
+    .iq-optional[open] summary:after{content:'−'}
+    .iq-optional-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+    .iq-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:17px;flex-wrap:wrap}
+    .iq-count{background:rgba(117,96,231,.12);color:#705be7;border-radius:99px;padding:6px 11px;font-size:.78rem;font-weight:800}
+    .iq-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+    .iq-search{flex:1;min-width:220px}
+    .iq-item{border:1px solid var(--border-color,#e9edf4);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg-card,#fff)}
+    .iq-question{font-size:1rem;font-weight:800;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;flex:1;min-width:180px}
+    .iq-answer{color:var(--text-muted,#55596d);font-size:.92rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
+    .iq-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+    .iq-tag{background:rgba(117,96,231,.12);color:#705be7;border-radius:99px;padding:5px 10px;font-size:.74rem;font-weight:750}
+    .iq-empty{text-align:center;color:var(--text-muted,#73758a);padding:36px 12px;border:1px dashed var(--border-color,#dfe3ed);border-radius:13px}
+    .iq-item[hidden]{display:none!important}
+    @media(max-width:760px){.iq-optional-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){.iq-page{padding:4px 0 24px}.iq-card{padding:15px}.iq-grid,.iq-optional-grid{grid-template-columns:1fr}.iq-full{grid-column:auto}.iq-actions .iq-btn{width:100%}.iq-search{min-width:100%}}
 </style>
 
-
-<div class="aiq-page">
-
-    <!-- PAGE HEADER -->
-    <div class="aiq-head">
-
+<div class="iq-page">
+    <header class="iq-head">
         <div>
-            <div class="aiq-kicker">
-                Interview Preparation
-            </div>
-
-            <h1 class="aiq-title">
-                Interview Questions
-            </h1>
-
-            <p class="aiq-sub">
-                Create and maintain questions, answers,
-                difficulty levels, and company tags.
-            </p>
+            <div class="iq-kicker">Interview Preparation</div>
+            <h1 class="iq-title">Interview Questions</h1>
+            <p class="iq-sub">Add questions quickly and keep your question bank organised.</p>
         </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="iq-btn iq-soft">← Back to Dashboard</a>
+    </header>
 
-        <a href="{{ url_for('admin_dashboard') }}"
-           class="aiq-btn aiq-light">
-            ← Back to Dashboard
-        </a>
-
-    </div>
-
-
-    <!-- ADD QUESTION FORM -->
-    <section class="aiq-card">
-
-        <div class="aiq-section-head">
-
+    <section class="iq-card">
+        <div class="iq-section-head">
             <div>
-                <h2>Add interview question</h2>
-
-                <p class="aiq-muted">
-                    Question is required; other fields are optional.
-                </p>
+                <h2>＋ Add a new question</h2>
+                <p class="iq-muted">Only the question is required. Add an answer and other details when available.</p>
             </div>
-
-            <span class="aiq-count">
-                {{ total_questions|default(questions|length if questions is defined else 0) }}
-                questions
-            </span>
-
+            <span class="iq-count">{{ total_questions|default(questions|length if questions is defined else 0) }} questions saved</span>
         </div>
 
-
-        <form method="POST"
-              action="{{ url_for('admin_add_interview_question') }}">
-
-            <div class="aiq-form-grid">
-
-                <!-- QUESTION -->
-                <div class="aiq-field aiq-full">
-
-                    <label class="aiq-label"
-                           for="interviewQuestion">
-                        Question
-                    </label>
-
-                    <textarea
-                            class="aiq-control"
-                            id="interviewQuestion"
-                            name="question"
-                            rows="3"
-                            required
-                            placeholder="Enter interview question"></textarea>
-
+        <form method="POST" action="{{ url_for('admin_add_interview_question') }}" id="addInterviewQuestionForm">
+            <div class="iq-grid">
+                <div class="iq-full">
+                    <label class="iq-label" for="interviewQuestion">Question <span aria-hidden="true">*</span></label>
+                    <textarea class="iq-control" id="interviewQuestion" name="question" rows="3" required maxlength="5000" placeholder="Example: What is the difference between JDK, JRE and JVM?"></textarea>
+                    <div class="iq-hint">Write one clear interview question.</div>
                 </div>
-
-
-                <!-- ANSWER -->
-                <div class="aiq-field aiq-full">
-
-                    <label class="aiq-label"
-                           for="interviewAnswer">
-                        Answer / Explanation
-                    </label>
-
-                    <textarea
-                            class="aiq-control"
-                            id="interviewAnswer"
-                            name="answer"
-                            rows="4"
-                            placeholder="Enter suggested answer or explanation"></textarea>
-
+                <div class="iq-full">
+                    <label class="iq-label" for="interviewAnswer">Answer / Explanation <span class="iq-muted">(optional)</span></label>
+                    <textarea class="iq-control" id="interviewAnswer" name="answer" rows="4" maxlength="10000" placeholder="Add the suggested answer or explanation..."></textarea>
                 </div>
-
-
-                <!-- CATEGORY -->
-                <div class="aiq-field">
-
-                    <label class="aiq-label"
-                           for="interviewCategory">
-                        Category
-                    </label>
-
-                    <input
-                            class="aiq-control"
-                            id="interviewCategory"
-                            name="category"
-                            placeholder="Java, Python, DBMS">
-
-                </div>
-
-
-                <!-- LEVEL -->
-                <div class="aiq-field">
-
-                    <label class="aiq-label"
-                           for="interviewLevel">
-                        Difficulty level
-                    </label>
-
-                    <select
-                            class="aiq-control"
-                            id="interviewLevel"
-                            name="level">
-
-                        <option value="Basic">Basic</option>
-                        <option value="Intermediate">Intermediate</option>
-                        <option value="Advanced">Advanced</option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- COMPANY -->
-                <div class="aiq-field">
-
-                    <label class="aiq-label"
-                           for="interviewCompany">
-                        Company
-                    </label>
-
-                    <input
-                            class="aiq-control"
-                            id="interviewCompany"
-                            name="company"
-                            placeholder="Optional company name">
-
-                </div>
-
-
-                <!-- CONTAINER ID -->
-                <div class="aiq-field">
-
-                    <label class="aiq-label"
-                           for="interviewContainer">
-                        Container ID
-                    </label>
-
-                    <input
-                            class="aiq-control"
-                            id="interviewContainer"
-                            name="container_id"
-                            type="number"
-                            min="1"
-                            placeholder="Optional numeric ID">
-
-                </div>
-
-
-                <!-- SUBMIT -->
-                <div class="aiq-form-actions">
-
-                    <button type="submit"
-                            class="aiq-btn aiq-primary">
-                        ＋ Add Interview Question
-                    </button>
-
-                </div>
-
             </div>
 
+            <details class="iq-optional">
+                <summary>Optional details <span class="iq-muted">Category · Difficulty · Company · Container ID</span></summary>
+                <div class="iq-optional-grid">
+                    <div>
+                        <label class="iq-label" for="interviewCategory">Category</label>
+                        <input class="iq-control" id="interviewCategory" name="category" placeholder="e.g. Java, Python, DBMS">
+                    </div>
+                    <div>
+                        <label class="iq-label" for="interviewLevel">Difficulty</label>
+                        <select class="iq-control" id="interviewLevel" name="level">
+                            <option value="Basic">Basic</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="iq-label" for="interviewCompany">Company</label>
+                        <input class="iq-control" id="interviewCompany" name="company" placeholder="e.g. TCS (optional)">
+                    </div>
+                    <div>
+                        <label class="iq-label" for="interviewContainer">Container ID</label>
+                        <input class="iq-control" id="interviewContainer" name="container_id" type="number" min="1" placeholder="Optional numeric ID">
+                    </div>
+                </div>
+            </details>
+
+            <div class="iq-actions">
+                <button type="reset" class="iq-btn iq-soft">Clear form</button>
+                <button type="submit" class="iq-btn iq-primary">＋ Save question</button>
+            </div>
         </form>
-
     </section>
 
-
-    <!-- EXISTING QUESTIONS -->
-    <section class="aiq-card">
-
-        <div class="aiq-section-head">
-
-            <h2>Existing questions</h2>
-
-            <span class="aiq-muted">
-                {{ total_questions|default(questions|length if questions is defined else 0) }}
-                total
-            </span>
-
+    <section class="iq-card">
+        <div class="iq-section-head">
+            <div>
+                <h2>Question bank</h2>
+                <p class="iq-muted">Search questions by text, answer, category or company.</p>
+            </div>
+            <span class="iq-count">{{ total_questions|default(questions|length if questions is defined else 0) }} total</span>
         </div>
 
+        <div class="iq-toolbar">
+            <input type="search" class="iq-control iq-search" id="questionSearch" placeholder="Search your questions..." aria-label="Search interview questions">
+            <span class="iq-muted" id="questionSearchCount" aria-live="polite"></span>
+        </div>
 
-        {% for question in questions %}
-
-        <article class="aiq-item">
-
-            <div class="aiq-item-top">
-
-                <div class="aiq-question">
-                    {{ loop.index }}. {{ question.question }}
+        <div id="questionList">
+            {% for question in questions %}
+            <article class="iq-item" data-search="{{ (question.question ~ ' ' ~ (question.answer or '') ~ ' ' ~ (question.category or '') ~ ' ' ~ (question.company or '') ~ ' ' ~ (question.level or '') ~ ' ' ~ (question.container_id or ''))|lower|e }}">
+                <div class="iq-item-top">
+                    <div class="iq-question">{{ loop.index }}. {{ question.question }}</div>
+                    <form method="POST" action="{{ url_for('admin_delete_interview_question') }}" onsubmit="return confirm('Are you sure you want to delete this question? This action cannot be undone.');">
+                        <input type="hidden" name="question_id" value="{{ question.id }}">
+                        <button type="submit" class="iq-btn iq-danger">Delete</button>
+                    </form>
                 </div>
 
+                {% if question.answer %}
+                <div class="iq-answer">{{ question.answer }}</div>
+                {% else %}
+                <div class="iq-muted" style="margin-top:9px">No answer added yet.</div>
+                {% endif %}
 
-                <!-- DELETE QUESTION -->
-                <form method="POST"
-                      action="{{ url_for('admin_delete_interview_question') }}"
-                      onsubmit="return confirm('Delete this interview question?');">
-
-                    <input type="hidden"
-                           name="question_id"
-                           value="{{ question.id }}">
-
-                    <button type="submit"
-                            class="aiq-btn aiq-danger">
-                        Delete
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <!-- ANSWER -->
-            {% if question.answer %}
-
-            <div class="aiq-answer">
-                {{ question.answer }}
-            </div>
-
+                <div class="iq-tags">
+                    {% if question.category %}<span class="iq-tag">{{ question.category }}</span>{% endif %}
+                    {% if question.level %}<span class="iq-tag">{{ question.level }}</span>{% endif %}
+                    {% if question.company %}<span class="iq-tag">{{ question.company }}</span>{% endif %}
+                    {% if question.container_id %}<span class="iq-tag">Container #{{ question.container_id }}</span>{% endif %}
+                    <span class="iq-tag">ID #{{ question.id }}</span>
+                </div>
+            </article>
             {% else %}
-
-            <div class="aiq-muted">
-                No answer added.
-            </div>
-
-            {% endif %}
-
-
-            <!-- QUESTION TAGS -->
-            <div class="aiq-tags">
-
-                {% if question.category %}
-                <span class="aiq-tag">
-                        {{ question.category }}
-                    </span>
-                {% endif %}
-
-
-                {% if question.level %}
-                <span class="aiq-tag">
-                        {{ question.level }}
-                    </span>
-                {% endif %}
-
-
-                {% if question.company %}
-                <span class="aiq-tag">
-                        {{ question.company }}
-                    </span>
-                {% endif %}
-
-
-                {% if question.container_id %}
-                <span class="aiq-tag">
-                        Container #{{ question.container_id }}
-                    </span>
-                {% endif %}
-                <span class="aiq-tag">
-                    ID #{{ question.id }}
-                </span>
-            </div>
-        </article>
-        {% else %}
-
-        <div class="aiq-empty">
-            No interview questions have been added yet.
+            <div class="iq-empty">No interview questions added yet.<br>Use the form above to add your first question.</div>
+            {% endfor %}
         </div>
-
-        {% endfor %}
-
+        <div class="iq-empty" id="noSearchResults" hidden>No matching questions found. Try another search.</div>
     </section>
-
 </div>
 
+<script>
+    (function () {
+        const searchInput = document.getElementById('questionSearch');
+        const questionList = document.getElementById('questionList');
+        const countLabel = document.getElementById('questionSearchCount');
+        const noResults = document.getElementById('noSearchResults');
+        if (!searchInput || !questionList) return;
+
+        const items = Array.from(questionList.querySelectorAll('.iq-item'));
+        function filterQuestions() {
+            const term = searchInput.value.trim().toLowerCase();
+            let visible = 0;
+            items.forEach(item => {
+                const match = (item.dataset.search || '').includes(term);
+                item.hidden = !match;
+                if (match) visible++;
+            });
+            if (countLabel) countLabel.textContent = term ? `${visible} of ${items.length} shown` : `${items.length} questions`;
+            if (noResults) noResults.hidden = !(items.length > 0 && visible === 0);
+        }
+        searchInput.addEventListener('input', filterQuestions);
+        filterQuestions();
+    })();
+</script>
 {% endblock %}

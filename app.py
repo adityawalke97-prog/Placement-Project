@@ -805,6 +805,81 @@ def set_user_session(user, provider=None):
     ).strip().lower()
 
 
+
+# ==========================================
+# USER ACTIVITY TRACKING
+# ==========================================
+_ACTIVITY_TABLE_READY = False
+
+def ensure_user_activity_sessions_table(cursor):
+    global _ACTIVITY_TABLE_READY
+    if _ACTIVITY_TABLE_READY:
+        return
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS user_activity_sessions (
+            id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id BIGINT NOT NULL,
+            session_key VARCHAR(100) NOT NULL,
+            duration_seconds BIGINT NOT NULL DEFAULT 0,
+            last_ping_at DATETIME NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_activity_user_session (user_id, session_key),
+            KEY idx_activity_user_id (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """)
+    _ACTIVITY_TABLE_READY = True
+
+
+@app.route("/api/activity/heartbeat", methods=["POST"])
+def activity_heartbeat():
+    """Record active browser time; each ping credits at most 45 seconds."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "message": "Login required"}), 401
+
+    conn = None
+    cursor = None
+    try:
+        session_key = session.get("activity_session_key")
+        if not session_key:
+            session_key = secrets.token_urlsafe(32)
+            session["activity_session_key"] = session_key
+
+        conn = get_db_connection()
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
+        ensure_user_activity_sessions_table(cursor)
+
+        cursor.execute("""
+            INSERT INTO user_activity_sessions
+                (user_id, session_key, duration_seconds, last_ping_at)
+            VALUES (%s, %s, 0, NOW())
+            ON DUPLICATE KEY UPDATE
+                duration_seconds = duration_seconds +
+                    LEAST(
+                        GREATEST(TIMESTAMPDIFF(SECOND, last_ping_at, NOW()), 0),
+                        45
+                    ),
+                last_ping_at = NOW()
+        """, (user_id, session_key))
+
+        cursor.execute(
+            "UPDATE users SET last_active = NOW() WHERE id = %s",
+            (user_id,)
+        )
+        conn.commit()
+        return jsonify({"success": True})
+    except Exception:
+        if conn:
+            conn.rollback()
+        app.logger.exception("USER ACTIVITY HEARTBEAT ERROR")
+        return jsonify({"success": False, "message": "Activity update failed"}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
 def check_trusted_device(user):
 
     token = request.cookies.get(TRUSTED_DEVICE_COOKIE)
@@ -4418,6 +4493,7 @@ def admin_users():
         role_filter = request.args.get('role', '').strip()
         conn = get_db_connection()
         cursor = conn.cursor(pymysql.cursors.DictCursor)
+        ensure_user_activity_sessions_table(cursor)
         query = """
             SELECT
                 u.id,
@@ -4446,10 +4522,14 @@ def admin_users():
             ) r ON u.id = r.user_id
             LEFT JOIN (
                 SELECT
-                    user_id,
-                    SUM(duration_seconds) AS total_activity_seconds
-                FROM user_activity
-                GROUP BY user_id
+                    activity_rows.user_id,
+                    SUM(activity_rows.duration_seconds) AS total_activity_seconds
+                FROM (
+                    SELECT user_id, duration_seconds FROM user_activity
+                    UNION ALL
+                    SELECT user_id, duration_seconds FROM user_activity_sessions
+                ) activity_rows
+                GROUP BY activity_rows.user_id
             ) a ON u.id = a.user_id
             WHERE 1=1
         """
@@ -4469,15 +4549,27 @@ def admin_users():
         cursor.execute(query, tuple(params))
         users = cursor.fetchall()
         for user in users:
-            seconds = int(user.get('total_activity_seconds') or 0)
-            hours = seconds // 3600
-            minutes = (seconds % 3600) // 60
-            user['activity_time_display'] = (
-                f"{hours}h {minutes}m"
-            )
-            user['last_active'] = (
-                user.get('last_active') or 'Never'
-            )
+            seconds = max(0, int(user.get('total_activity_seconds') or 0))
+            if seconds < 60:
+                user['activity_time_display'] = f"{seconds}s"
+            elif seconds < 3600:
+                minutes, remaining_seconds = divmod(seconds, 60)
+                user['activity_time_display'] = (
+                    f"{minutes}m {remaining_seconds:02d}s"
+                )
+            else:
+                hours, remainder = divmod(seconds, 3600)
+                minutes = remainder // 60
+                user['activity_time_display'] = f"{hours}h {minutes}m"
+            last_active = user.get('last_active')
+            if last_active:
+                user['last_active'] = (
+                    last_active.strftime('%d %b %Y, %I:%M %p')
+                    if hasattr(last_active, 'strftime')
+                    else str(last_active)
+                )
+            else:
+                user['last_active'] = 'Never'
             user['average_percentage'] = round(
                 float(user.get('average_percentage') or 0), 2
             )
@@ -4524,6 +4616,7 @@ def admin_user_profile(user_id):
     try:
         conn = get_db_connection()
         cursor = conn.cursor(pymysql.cursors.DictCursor)
+        ensure_user_activity_sessions_table(cursor)
         cursor.execute("""
             SELECT
                 id,
@@ -4552,11 +4645,13 @@ def admin_user_profile(user_id):
         """, (user_id,))
         stats = cursor.fetchone()
         cursor.execute("""
-            SELECT
-                COALESCE(SUM(duration_seconds), 0) AS total_seconds
-            FROM user_activity
-            WHERE user_id = %s
-        """, (user_id,))
+            SELECT COALESCE(SUM(duration_seconds), 0) AS total_seconds
+            FROM (
+                SELECT duration_seconds FROM user_activity WHERE user_id = %s
+                UNION ALL
+                SELECT duration_seconds FROM user_activity_sessions WHERE user_id = %s
+            ) activity_rows
+        """, (user_id, user_id))
         activity = cursor.fetchone()
         total_seconds = int(activity['total_seconds'] or 0)
         hours = total_seconds // 3600
@@ -4569,8 +4664,12 @@ def admin_user_profile(user_id):
             activity_time=activity_time
         )
     except Exception as e:
-        print("ADMIN USER PROFILE ERROR:", str(e))
-        flash("Unable to load user profile.", "danger")
+        import traceback
+        print("\n========== ADMIN USER PROFILE ERROR ==========")
+        traceback.print_exc()
+        print("==============================================\n")
+
+        flash(f"Profile Error: {str(e)}", "danger")
         return redirect(url_for('admin_users'))
     finally:
         if cursor:
@@ -7411,7 +7510,7 @@ def pyq_admin_courses():
             total_courses - active_courses
         )
         return render_template(
-            "admin/pyq_courses.html",
+            "pyq_courses.html",
             faculties=faculties,
             courses=courses,
             total_courses=total_courses,

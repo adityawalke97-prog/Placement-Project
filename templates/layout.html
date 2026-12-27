@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +17,7 @@
 
     <style>
         :root {
+            color-scheme: light;
             --primary: #4361ee;
             --primary-dark: #304bd0;
             --accent: #7958ef;
@@ -24,19 +25,32 @@
             --text: #19243c;
             --muted: #8290a8;
             --bg: #f5f7fc;
-            --white: #ffffff;
+            --surface: #ffffff;
+            --surface-soft: #f8f9fd;
             --border: #e9edf5;
             --shadow: 0 12px 35px rgba(26,43,88,.08);
             --gradient: linear-gradient(135deg,#4361ee,#7958ef);
         }
 
-        * {
-            box-sizing: border-box;
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --primary: #8ba2ff;
+            --primary-dark: #718cf4;
+            --accent: #ad91ff;
+            --navy: #e5eaff;
+            --text: #e4eaff;
+            --muted: #9eacc9;
+            --bg: #18243d;
+            --surface: #202f4d;
+            --surface-soft: #253653;
+            --border: #344563;
+            --shadow: 0 12px 35px rgba(0,0,0,.18);
+            --gradient: linear-gradient(135deg,#536fe8,#8664e8);
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
@@ -44,26 +58,19 @@
             color: var(--text);
             font-family: Inter,sans-serif;
             -webkit-font-smoothing: antialiased;
+            transition: background .25s,color .25s;
         }
 
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button,input {
-            font: inherit;
-        }
+        a { color: inherit; text-decoration: none; }
+        button,input { font: inherit; }
 
         .top-navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
             width: 100%;
-            background: rgba(255,255,255,.94);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border-bottom: 1px solid rgba(226,232,245,.9);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             box-shadow: 0 5px 25px rgba(20,35,75,.045);
         }
 
@@ -71,10 +78,10 @@
             max-width: 1600px;
             min-height: 78px;
             margin: auto;
-            padding: 0 30px;
+            padding: 0 25px;
             display: flex;
             align-items: center;
-            gap: 25px;
+            gap: 18px;
         }
 
         .brand {
@@ -104,9 +111,7 @@
             white-space: nowrap;
         }
 
-        .brand-name span {
-            color: var(--primary);
-        }
+        .brand-name span { color: var(--primary); }
 
         .portal-nav-links {
             display: flex;
@@ -116,83 +121,68 @@
             flex: 1;
             min-width: 0;
             padding: 5px;
-            border: 1px solid #edf0f8;
+            border: 1px solid var(--border);
             border-radius: 15px;
-            background: #f8f9fd;
+            background: var(--surface-soft);
         }
 
         .portal-nav-link {
             min-height: 41px;
-            padding: 10px 11px;
+            padding: 10px 9px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 7px;
             border: 1px solid transparent;
             border-radius: 11px;
-            color: #68758d;
-            font-size: 11.5px;
+            color: var(--muted);
+            font-size: 11px;
             font-weight: 700;
             white-space: nowrap;
-            transition: .22s ease;
+            transition: .2s;
         }
 
         .portal-nav-link i {
             font-size: 13px;
-            color: #8a96ad;
-            transition: .22s ease;
+            color: var(--muted);
         }
 
-        .portal-nav-link:hover {
-            color: var(--primary);
-            background: white;
-            border-color: #e9edff;
-            box-shadow: 0 5px 14px rgba(49,87,232,.07);
-            transform: translateY(-1px);
-        }
-
-        .portal-nav-link:hover i {
-            color: var(--primary);
-        }
-
+        .portal-nav-link:hover,
         .portal-nav-link.active {
             color: white;
             background: var(--gradient);
             border-color: transparent;
-            box-shadow: 0 6px 16px rgba(67,97,238,.22);
+            box-shadow: 0 6px 16px rgba(67,97,238,.2);
         }
 
-        .portal-nav-link.active i {
-            color: white;
-        }
+        .portal-nav-link:hover i,
+        .portal-nav-link.active i { color: white; }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
             flex-shrink: 0;
         }
 
         .global-search {
             position: relative;
-            width: 175px;
+            width: 155px;
         }
 
         .global-search input {
             width: 100%;
             height: 41px;
-            padding: 0 13px 0 37px;
+            padding: 0 12px 0 36px;
             outline: none;
             border: 1px solid var(--border);
             border-radius: 12px;
-            background: #f8f9fc;
+            background: var(--surface-soft);
             color: var(--text);
             font-size: 11px;
-            transition: .2s;
         }
 
         .global-search input:focus {
-            background: white;
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(67,97,238,.09);
         }
@@ -201,11 +191,13 @@
             position: absolute;
             top: 14px;
             left: 13px;
-            color: #929db1;
+            color: var(--muted);
             font-size: 13px;
         }
 
-        .nav-icon-link {
+        .nav-icon-link,
+        .nav-icon-btn,
+        .theme-toggle {
             width: 41px;
             height: 41px;
             display: grid;
@@ -213,34 +205,20 @@
             position: relative;
             border: 1px solid var(--border);
             border-radius: 12px;
-            background: white;
-            color: #68758d;
+            background: var(--surface);
+            color: var(--muted);
             font-size: 15px;
-            transition: .22s ease;
+            cursor: pointer;
+            transition: .2s;
         }
 
         .nav-icon-link:hover,
-        .nav-icon-btn:hover {
+        .nav-icon-btn:hover,
+        .theme-toggle:hover {
             color: var(--primary);
-            background: #f1f4ff;
-            border-color: #dce4ff;
+            background: var(--surface-soft);
+            border-color: var(--primary);
             transform: translateY(-2px);
-            box-shadow: 0 5px 14px rgba(67,97,238,.09);
-        }
-
-        .nav-icon-btn {
-            width: 41px;
-            height: 41px;
-            display: grid;
-            place-items: center;
-            position: relative;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: white;
-            color: #68758d;
-            font-size: 15px;
-            cursor: pointer;
-            transition: .22s ease;
         }
 
         .notification-count {
@@ -252,7 +230,7 @@
             padding: 0 4px;
             display: grid;
             place-items: center;
-            border: 2px solid white;
+            border: 2px solid var(--surface);
             border-radius: 20px;
             background: #ef4444;
             color: white;
@@ -260,9 +238,7 @@
             font-weight: 900;
         }
 
-        .dropdown-wrapper {
-            position: relative;
-        }
+        .dropdown-wrapper { position: relative; }
 
         .dropdown-panel {
             display: none;
@@ -273,8 +249,8 @@
             overflow: hidden;
             border: 1px solid var(--border);
             border-radius: 17px;
-            background: white;
-            box-shadow: 0 20px 60px rgba(20,35,75,.16);
+            background: var(--surface);
+            box-shadow: var(--shadow);
             z-index: 1100;
         }
 
@@ -284,14 +260,8 @@
         }
 
         @keyframes dropdownIn {
-            from {
-                opacity: 0;
-                transform: translateY(-7px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-7px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .dropdown-heading {
@@ -324,17 +294,12 @@
             display: flex;
             gap: 12px;
             padding: 14px 16px;
-            border-bottom: 1px solid #f0f2f7;
+            border-bottom: 1px solid var(--border);
             transition: .2s;
         }
 
-        .notification-item:hover {
-            background: #f7f8ff;
-        }
-
-        .notification-item.unread {
-            background: #f2f5ff;
-        }
+        .notification-item:hover,
+        .notification-item.unread { background: var(--surface-soft); }
 
         .notification-symbol {
             width: 37px;
@@ -343,13 +308,11 @@
             display: grid;
             place-items: center;
             border-radius: 12px;
-            background: #edf1ff;
+            background: rgba(67,97,238,.12);
             color: var(--primary);
         }
 
-        .notification-content {
-            min-width: 0;
-        }
+        .notification-content { min-width: 0; }
 
         .notification-content strong {
             display: block;
@@ -368,7 +331,7 @@
         .notification-content small {
             display: block;
             margin-top: 6px;
-            color: #9aa3b5;
+            color: var(--muted);
             font-size: 10px;
         }
 
@@ -387,14 +350,8 @@
             gap: 9px;
             border: 1px solid var(--border);
             border-radius: 13px;
-            background: white;
+            background: var(--surface);
             cursor: pointer;
-            transition: .2s;
-        }
-
-        .profile-trigger:hover {
-            border-color: #dce4ff;
-            box-shadow: 0 5px 14px rgba(67,97,238,.07);
         }
 
         .profile-avatar {
@@ -416,9 +373,7 @@
             object-fit: cover;
         }
 
-        .profile-info {
-            text-align: left;
-        }
+        .profile-info { text-align: left; }
 
         .profile-info strong {
             display: block;
@@ -438,29 +393,24 @@
             font-size: 10px;
         }
 
-        .profile-menu {
-            width: 225px;
-        }
+        .profile-menu { width: 225px; }
 
         .profile-menu a {
             padding: 12px 16px;
             display: flex;
             align-items: center;
             gap: 11px;
-            color: #56627a;
+            color: var(--muted);
             font-size: 12px;
             font-weight: 600;
-            transition: .2s;
         }
 
         .profile-menu a:hover {
             color: var(--primary);
-            background: #f3f6ff;
+            background: var(--surface-soft);
         }
 
-        .profile-menu a i {
-            width: 17px;
-        }
+        .profile-menu a i { width: 17px; }
 
         .profile-menu .logout-link {
             margin-top: 5px;
@@ -475,18 +425,16 @@
             place-items: center;
             border: 1px solid var(--border);
             border-radius: 12px;
-            background: white;
+            background: var(--surface);
             color: var(--navy);
             cursor: pointer;
-            font-size: 16px;
         }
 
         .mobile-nav {
             display: none;
             padding: 15px 20px 20px;
             border-top: 1px solid var(--border);
-            background: white;
-            box-shadow: 0 15px 25px rgba(20,35,75,.05);
+            background: var(--surface);
         }
 
         .mobile-nav.show {
@@ -501,27 +449,24 @@
             align-items: center;
             gap: 12px;
             border-radius: 11px;
-            color: #64718a;
+            color: var(--muted);
             font-size: 13px;
             font-weight: 650;
-            transition: .2s;
         }
 
         .mobile-nav a i {
             width: 19px;
-            color: #8996ad;
+            color: var(--muted);
             text-align: center;
         }
 
         .mobile-nav a:hover,
         .mobile-nav a.active {
             color: var(--primary);
-            background: #f1f4ff;
+            background: var(--surface-soft);
         }
 
-        .mobile-nav a.active i {
-            color: var(--primary);
-        }
+        .mobile-nav a.active i { color: var(--primary); }
 
         .mobile-nav-divider {
             height: 1px;
@@ -541,13 +486,9 @@
             outline: none;
             border: 1px solid var(--border);
             border-radius: 12px;
-            background: #f8f9fc;
+            background: var(--surface-soft);
+            color: var(--text);
             font-size: 12px;
-        }
-
-        .mobile-search input:focus {
-            border-color: var(--primary);
-            background: white;
         }
 
         .mobile-search i {
@@ -557,9 +498,7 @@
             color: var(--muted);
         }
 
-        .page-content {
-            min-height: calc(100vh - 200px);
-        }
+        .page-content { min-height: calc(100vh - 200px); }
 
         .flash-container {
             max-width: 1450px;
@@ -577,36 +516,28 @@
             border: 1px solid var(--border);
             border-left: 4px solid var(--primary);
             border-radius: 11px;
-            background: white;
-            box-shadow: 0 6px 20px rgba(20,35,75,.05);
+            background: var(--surface);
+            box-shadow: var(--shadow);
             font-size: 13px;
             transition: .3s;
         }
 
-        .flash-message.success {
-            border-left-color: #16a36a;
-        }
-
+        .flash-message.success { border-left-color: #16a36a; }
         .flash-message.danger,
-        .flash-message.error {
-            border-left-color: #e34c59;
-        }
-
-        .flash-message.warning {
-            border-left-color: #e5a12b;
-        }
+        .flash-message.error { border-left-color: #e34c59; }
+        .flash-message.warning { border-left-color: #e5a12b; }
 
         .flash-close {
             border: 0;
             background: transparent;
-            color: #8a94a8;
+            color: var(--muted);
             cursor: pointer;
         }
 
         .site-footer {
             margin-top: 55px;
             padding: 45px 30px 20px;
-            background: var(--navy);
+            background: #101a35;
             color: #dce4fa;
         }
 
@@ -680,9 +611,7 @@
             cursor: pointer;
         }
 
-        #scrollTop.show {
-            display: grid;
-        }
+        #scrollTop.show { display: grid; }
 
         #pageLoader {
             position: fixed;
@@ -690,7 +619,7 @@
             z-index: 9999;
             display: grid;
             place-items: center;
-            background: rgba(255,255,255,.96);
+            background: var(--bg);
             transition: opacity .3s,visibility .3s;
         }
 
@@ -716,149 +645,86 @@
             to { transform: scale(1.06); }
         }
 
+        /* Theme support for common page elements */
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .dashboard-card,
+        html[data-theme="dark"] .course-card,
+        html[data-theme="dark"] .stat-card,
+        html[data-theme="dark"] .content-card,
+        html[data-theme="dark"] .modal-content,
+        html[data-theme="dark"] .table-container {
+            background-color: var(--surface);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea {
+            background-color: var(--surface-soft);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        html[data-theme="dark"] table th,
+        html[data-theme="dark"] table td {
+            border-color: var(--border);
+            color: var(--text);
+        }
+
         @media(max-width:1450px) {
-            .nav-container {
-                padding: 0 20px;
-                gap: 13px;
-            }
-
-            .portal-nav-link {
-                padding: 9px 8px;
-                font-size: 10.5px;
-                gap: 5px;
-            }
-
-            .global-search {
-                width: 145px;
-            }
-
-            .nav-actions {
-                gap: 7px;
-            }
+            .nav-container { padding: 0 18px; gap: 10px; }
+            .portal-nav-link { padding: 9px 7px; font-size: 10px; gap: 5px; }
+            .global-search { width: 135px; }
+            .nav-actions { gap: 6px; }
         }
 
         @media(max-width:1150px) {
-            .portal-nav-links {
-                display: none;
-            }
-
-            .mobile-toggle {
-                display: grid;
-            }
-
-            .nav-container {
-                min-height: 70px;
-            }
-
-            .nav-actions {
-                margin-left: auto;
-            }
-
-            .footer-inner {
-                grid-template-columns: 1fr 1fr;
-            }
+            .portal-nav-links { display: none; }
+            .mobile-toggle { display: grid; }
+            .nav-container { min-height: 70px; }
+            .nav-actions { margin-left: auto; }
+            .footer-inner { grid-template-columns: 1fr 1fr; }
         }
 
         @media(max-width:700px) {
-            .nav-container {
-                padding: 0 13px;
-                gap: 7px;
-            }
-
-            .brand {
-                gap: 8px;
-            }
-
-            .brand-name {
-                font-size: 15px;
-            }
-
-            .brand-logo {
-                width: 39px;
-                height: 39px;
-                border-radius: 12px;
-            }
-
-            .global-search {
-                display: none;
-            }
-
-            .nav-actions {
-                gap: 6px;
-            }
-
+            .nav-container { padding: 0 12px; gap: 7px; }
+            .brand { gap: 8px; }
+            .brand-name { font-size: 15px; }
+            .brand-logo { width: 39px; height: 39px; }
+            .global-search { display: none; }
+            .nav-actions { gap: 5px; }
             .nav-icon-link,
-            .nav-icon-btn {
-                width: 37px;
-                height: 37px;
-                font-size: 14px;
+            .nav-icon-btn,
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 13px;
             }
-
             .profile-info,
-            .profile-trigger > i {
-                display: none;
-            }
-
-            .profile-trigger {
-                min-height: auto;
-                padding: 3px;
-                border: none;
-            }
-
-            .profile-avatar {
-                width: 35px;
-                height: 35px;
-            }
-
-            .mobile-toggle {
-                width: 38px;
-                height: 38px;
-            }
-
+            .profile-trigger > i { display: none; }
+            .profile-trigger { min-height: auto; padding: 3px; border: none; }
+            .profile-avatar { width: 34px; height: 34px; }
+            .mobile-toggle { width: 37px; height: 37px; }
             .dropdown-panel {
                 position: fixed;
                 top: 67px;
                 right: 10px;
                 width: min(340px,calc(100vw - 20px));
             }
-
-            .flash-container {
-                padding: 0 12px;
-            }
-
-            .footer-inner {
-                grid-template-columns: 1fr 1fr;
-                gap: 25px 15px;
-            }
-
-            .site-footer {
-                padding: 35px 18px 18px;
-            }
-
-            .footer-bottom {
-                flex-direction: column;
-            }
+            .flash-container { padding: 0 12px; }
+            .footer-inner { grid-template-columns: 1fr 1fr; gap: 25px 15px; }
+            .site-footer { padding: 35px 18px 18px; }
+            .footer-bottom { flex-direction: column; }
         }
 
         @media(max-width:390px) {
-            .brand-name {
-                font-size: 13px;
-            }
-
-            .nav-actions {
-                gap: 4px;
-            }
-
+            .brand-name { font-size: 13px; }
+            .nav-actions { gap: 3px; }
             .nav-icon-link,
-            .nav-icon-btn {
-                width: 34px;
-                height: 34px;
-            }
-
-            .mobile-toggle {
-                width: 35px;
-                height: 35px;
-            }
+            .nav-icon-btn,
+            .theme-toggle { width: 32px; height: 32px; }
+            .mobile-toggle { width: 34px; height: 34px; }
         }
     </style>
 
@@ -887,52 +753,37 @@
         {% if session.get("user_id") %}
 
         <nav class="portal-nav-links">
-
             <a href="/dashboard" class="portal-nav-link" data-path="/dashboard">
-                <i class="fa-solid fa-house"></i>
-                Dashboard
+                <i class="fa-solid fa-house"></i> Dashboard
             </a>
 
             <a href="/courses" class="portal-nav-link" data-path="/courses">
-                <i class="fa-solid fa-book-open"></i>
-                Courses
+                <i class="fa-solid fa-book-open"></i> Courses
             </a>
 
             <a href="{{ url_for('mock_test_dashboard') }}" class="portal-nav-link" data-path="/mock">
-                <i class="fa-solid fa-file-circle-check"></i>
-                Mock Tests
+                <i class="fa-solid fa-file-circle-check"></i> Mock Tests
             </a>
 
-            <a href="{{ url_for('coding_practice') }}">
-                <i class="fa-solid fa-code"></i>
-                Coding Practice
+            <a href="{{ url_for('coding_practice') }}" class="portal-nav-link" data-path="/coding_practice">
+                <i class="fa-solid fa-code"></i> Coding Practice
             </a>
 
             <a href="/interview_questions" class="portal-nav-link" data-path="/interview_questions">
-                <i class="fa-solid fa-comments"></i>
-                Interview
+                <i class="fa-solid fa-comments"></i> Interview
             </a>
 
             <a href="/communication" class="portal-nav-link" data-path="/communication">
-                <i class="fa-solid fa-microphone"></i>
-                Practice
+                <i class="fa-solid fa-microphone"></i> Practice
             </a>
 
             <a href="/resume_builder" class="portal-nav-link" data-path="/resume_builder">
-                <i class="fa-regular fa-file-lines"></i>
-                Resume
+                <i class="fa-regular fa-file-lines"></i> Resume
             </a>
 
             <a href="/leaderboard" class="portal-nav-link" data-path="/leaderboard">
-                <i class="fa-solid fa-trophy"></i>
-                Leaderboard
+                <i class="fa-solid fa-trophy"></i> Leaderboard
             </a>
-
-            <!--            <a href="/pricing" class="portal-nav-link" data-path="/pricing">-->
-            <!--                <i class="fa-solid fa-crown"></i>-->
-            <!--                Upgrade to Premium-->
-            <!--            </a>-->
-
         </nav>
 
         <div class="nav-actions">
@@ -941,6 +792,11 @@
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="search" id="globalSearchInput" placeholder="Search courses...">
             </form>
+
+            <button class="theme-toggle" id="themeToggle" type="button"
+                    title="Change theme" aria-label="Change theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
 
             <a href="/friends" class="nav-icon-link" title="Friends" aria-label="Friends">
                 <i class="fa-solid fa-user-group"></i>
@@ -961,7 +817,6 @@
                         <strong>Notifications</strong>
                         <a href="/notifications">View all</a>
                     </div>
-
                     <div class="notification-list" id="notificationList">
                         <div class="empty-notifications">Loading notifications...</div>
                     </div>
@@ -970,7 +825,6 @@
 
             <div class="dropdown-wrapper">
                 <button class="profile-trigger" id="profileButton" type="button">
-
                     <div class="profile-avatar">
                         {% if session.get("picture") %}
                         <img src="{{ session.get('picture') }}" alt="Profile">
@@ -988,49 +842,19 @@
                 </button>
 
                 <div class="dropdown-panel profile-menu" id="profileDropdown">
+                    <div class="dropdown-heading"><strong>My Account</strong></div>
 
-                    <div class="dropdown-heading">
-                        <strong>My Account</strong>
-                    </div>
-
-                    <a href="/profile">
-                        <i class="fa-regular fa-user"></i>
-                        My Profile
-                    </a>
-
-                    <a href="/resume_builder">
-                        <i class="fa-regular fa-file-lines"></i>
-                        Resume Builder
-                    </a>
-
-                    <a href="/friends">
-                        <i class="fa-solid fa-user-group"></i>
-                        Friends
-                    </a>
-
-                    <a href="/messages">
-                        <i class="fa-regular fa-message"></i>
-                        Messages
-                    </a>
-
-                    <a href="/notifications">
-                        <i class="fa-regular fa-bell"></i>
-                        Notifications
-                    </a>
-
-                    <a href="/settings">
-                        <i class="fa-solid fa-gear"></i>
-                        Settings
-                    </a>
-
+                    <a href="/profile"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a href="/resume_builder"><i class="fa-regular fa-file-lines"></i> Resume Builder</a>
+                    <a href="/friends"><i class="fa-solid fa-user-group"></i> Friends</a>
+                    <a href="/messages"><i class="fa-regular fa-message"></i> Messages</a>
+                    <a href="/notifications"><i class="fa-regular fa-bell"></i> Notifications</a>
+                    <a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a>
                     <a href="/logout" class="logout-link">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Logout
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </a>
-
                 </div>
             </div>
-
         </div>
 
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Open menu">
@@ -1041,18 +865,16 @@
 
         <div class="nav-actions">
             <a href="/login" class="portal-nav-link">Login</a>
-            <a href="/signup" class="portal-nav-link" style="background:linear-gradient(135deg,#4361ee,#7958ef);color:white;padding:11px 19px">
+            <a href="/signup" class="portal-nav-link"
+               style="background:linear-gradient(135deg,#4361ee,#7958ef);color:white;padding:11px 19px">
                 Get Started
             </a>
         </div>
 
         {% endif %}
-
     </div>
 
     {% if session.get("user_id") %}
-
-    <!-- MOBILE NAVIGATION -->
     <div class="mobile-nav" id="mobileNav">
 
         <form class="mobile-search" id="mobileSearchForm">
@@ -1060,90 +882,40 @@
             <input type="search" id="mobileSearchInput" placeholder="Search courses...">
         </form>
 
-        <a href="/dashboard" data-path="/dashboard">
-            <i class="fa-solid fa-house"></i>
-            Dashboard
+        <a href="/dashboard" data-path="/dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="/courses" data-path="/courses"><i class="fa-solid fa-book-open"></i> Courses</a>
+        <a href="{{ url_for('mock_test_dashboard') }}" data-path="/mock">
+            <i class="fa-solid fa-file-circle-check"></i> Mock Tests
         </a>
         <a href="{{ url_for('coding_practice') }}" data-path="/coding_practice">
-            <i class="fa-solid fa-code"></i>
-            Coding Practice
+            <i class="fa-solid fa-code"></i> Coding Practice
         </a>
-        <a href="/courses" data-path="/courses">
-            <i class="fa-solid fa-book-open"></i>
-            Courses
-        </a>
-
-        <a href="{{ url_for('mock_test_dashboard') }}">
-            <i class="fa-solid fa-file-circle-check"></i>
-            Mock Tests
-        </a>
-
-
-
         <a href="/interview_questions" data-path="/interview_questions">
-            <i class="fa-solid fa-comments"></i>
-            Interview Preparation
+            <i class="fa-solid fa-comments"></i> Interview Preparation
         </a>
-
         <a href="/communication" data-path="/communication">
-            <i class="fa-solid fa-microphone"></i>
-            Communication Practice
+            <i class="fa-solid fa-microphone"></i> Communication Practice
         </a>
-
         <a href="/resume_builder" data-path="/resume_builder">
-            <i class="fa-regular fa-file-lines"></i>
-            Resume Builder
+            <i class="fa-regular fa-file-lines"></i> Resume Builder
         </a>
-
         <a href="/leaderboard" data-path="/leaderboard">
-            <i class="fa-solid fa-trophy"></i>
-            Leaderboard
-        </a>
-
-        <!--        &lt;!&ndash; PREMIUM LINK &ndash;&gt;-->
-        <!--        <a href="/pricing" data-path="/pricing">-->
-        <!--            <i class="fa-solid fa-crown"></i>-->
-        <!--            Upgrade to Premium-->
-        <!--        </a>-->
-
-        <div class="mobile-nav-divider"></div>
-
-        <a href="/friends" data-path="/friends">
-            <i class="fa-solid fa-user-group"></i>
-            Friends
-        </a>
-
-        <a href="/messages" data-path="/messages">
-            <i class="fa-regular fa-message"></i>
-            Messages
-        </a>
-
-        <a href="/notifications" data-path="/notifications">
-            <i class="fa-regular fa-bell"></i>
-            Notifications
+            <i class="fa-solid fa-trophy"></i> Leaderboard
         </a>
 
         <div class="mobile-nav-divider"></div>
 
-        <a href="/profile">
-            <i class="fa-regular fa-user"></i>
-            My Profile
-        </a>
+        <a href="/friends"><i class="fa-solid fa-user-group"></i> Friends</a>
+        <a href="/messages"><i class="fa-regular fa-message"></i> Messages</a>
+        <a href="/notifications"><i class="fa-regular fa-bell"></i> Notifications</a>
 
-        <a href="/settings">
-            <i class="fa-solid fa-gear"></i>
-            Settings
-        </a>
+        <div class="mobile-nav-divider"></div>
 
-        <a href="/logout">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Logout
-        </a>
-
+        <a href="/profile"><i class="fa-regular fa-user"></i> My Profile</a>
+        <a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
     </div>
-
     {% endif %}
-
 </header>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -1166,15 +938,12 @@
 </main>
 
 <footer class="site-footer">
-
     <div class="footer-inner">
 
         <div>
             <div class="footer-brand">
-                <i class="fa-solid fa-graduation-cap"></i>
-                PlacementPro
+                <i class="fa-solid fa-graduation-cap"></i> PlacementPro
             </div>
-
             <p class="footer-description">
                 Your complete placement preparation platform. Learn new skills,
                 practice interviews, improve communication and get ready for your dream career.
@@ -1187,13 +956,13 @@
             <a href="/courses">Courses</a>
             <a href="/leaderboard">Leaderboard</a>
             <a href="/resume_builder">Resume Builder</a>
-            <!--            <a href="/pricing">Upgrade to Premium</a>-->
         </div>
 
         <div class="footer-column">
             <h4>Preparation</h4>
             <a href="{{ url_for('mock_test_dashboard') }}">Mock Tests</a>
-            <a href="{{ url_for('coding_practice') }}">Coding Practice</a>            <a href="/interview_questions">Interview Questions</a>
+            <a href="{{ url_for('coding_practice') }}">Coding Practice</a>
+            <a href="/interview_questions">Interview Questions</a>
             <a href="/communication">Communication</a>
             <a href="/notifications">Notifications</a>
         </div>
@@ -1205,14 +974,12 @@
             <a href="/friends">Friends</a>
             <a href="/messages">Messages</a>
         </div>
-
     </div>
 
     <div class="footer-bottom">
         <span>© {{ now().year if now is defined else 2026 }} PlacementPro. All rights reserved.</span>
         <span>Built for your career success <i class="fa-solid fa-heart" style="color:#ef6475"></i></span>
     </div>
-
 </footer>
 
 <button id="scrollTop" type="button" aria-label="Scroll to top">
@@ -1222,27 +989,51 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
 
+        // Page loader
         const loader = document.getElementById("pageLoader");
-
         if (loader) {
             loader.classList.add("hide");
             setTimeout(() => loader.remove(), 400);
         }
 
+        // Theme toggle
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = themeToggle?.querySelector("i");
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            localStorage.setItem("placementpro-theme", theme);
+
+            if (themeIcon) {
+                themeIcon.className = theme === "dark"
+                    ? "fa-solid fa-sun"
+                    : "fa-solid fa-moon";
+            }
+        }
+
+        const savedTheme = localStorage.getItem("placementpro-theme") || "light";
+        applyTheme(savedTheme);
+
+        themeToggle?.addEventListener("click", function () {
+            const current = document.documentElement.getAttribute("data-theme");
+            applyTheme(current === "dark" ? "light" : "dark");
+        });
+
+        // Mobile menu
         const mobileToggle = document.getElementById("mobileToggle");
         const mobileNav = document.getElementById("mobileNav");
 
-        if (mobileToggle && mobileNav) {
-            mobileToggle.addEventListener("click", function () {
-                mobileNav.classList.toggle("show");
+        mobileToggle?.addEventListener("click", function () {
+            mobileNav?.classList.toggle("show");
 
-                const icon = mobileToggle.querySelector("i");
-
+            const icon = mobileToggle.querySelector("i");
+            if (icon) {
                 icon.classList.toggle("fa-bars");
                 icon.classList.toggle("fa-xmark");
-            });
-        }
+            }
+        });
 
+        // Dropdowns
         const notificationButton = document.getElementById("notificationButton");
         const notificationDropdown = document.getElementById("notificationDropdown");
         const profileButton = document.getElementById("profileButton");
@@ -1255,34 +1046,34 @@
 
         notificationButton?.addEventListener("click", function (event) {
             event.stopPropagation();
-
             const shouldOpen = !notificationDropdown.classList.contains("show");
-
             closeDropdowns();
-
-            if (shouldOpen) {
-                notificationDropdown.classList.add("show");
-            }
+            if (shouldOpen) notificationDropdown.classList.add("show");
         });
 
         profileButton?.addEventListener("click", function (event) {
             event.stopPropagation();
-
             const shouldOpen = !profileDropdown.classList.contains("show");
-
             closeDropdowns();
-
-            if (shouldOpen) {
-                profileDropdown.classList.add("show");
-            }
+            if (shouldOpen) profileDropdown.classList.add("show");
         });
 
         document.addEventListener("click", function (event) {
-            if (!event.target.closest(".dropdown-wrapper")) {
-                closeDropdowns();
+            if (!event.target.closest(".dropdown-wrapper")) closeDropdowns();
+
+            if (
+                mobileNav?.classList.contains("show") &&
+                !event.target.closest("#mobileNav") &&
+                !event.target.closest("#mobileToggle")
+            ) {
+                mobileNav.classList.remove("show");
+                const icon = mobileToggle?.querySelector("i");
+                icon?.classList.add("fa-bars");
+                icon?.classList.remove("fa-xmark");
             }
         });
 
+        // Flash messages
         document.querySelectorAll(".flash-close").forEach(button => {
             button.addEventListener("click", function () {
                 button.closest(".flash-message")?.remove();
@@ -1293,11 +1084,11 @@
             setTimeout(() => {
                 message.style.opacity = "0";
                 message.style.transform = "translateY(-8px)";
-
                 setTimeout(() => message.remove(), 300);
             }, 5000);
         });
 
+        // Scroll to top
         const scrollTop = document.getElementById("scrollTop");
 
         window.addEventListener("scroll", function () {
@@ -1305,15 +1096,13 @@
         });
 
         scrollTop?.addEventListener("click", function () {
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
+        // Active navigation
         const currentPath = window.location.pathname;
 
-        document.querySelectorAll(".portal-nav-link[data-path], .mobile-nav a[data-path]").forEach(link => {
+        document.querySelectorAll("[data-path]").forEach(link => {
             const target = link.dataset.path;
 
             if (
@@ -1324,13 +1113,13 @@
             }
         });
 
+        // Search
         function setupSearch(formId, inputId) {
             const form = document.getElementById(formId);
             const input = document.getElementById(inputId);
 
             form?.addEventListener("submit", function (event) {
                 event.preventDefault();
-
                 const query = input?.value.trim();
 
                 if (query) {
@@ -1342,36 +1131,30 @@
         setupSearch("globalSearchForm", "globalSearchInput");
         setupSearch("mobileSearchForm", "mobileSearchInput");
 
+        // Notifications
         loadNotifications();
-
-        setInterval(loadNotifications, 30000);
-
+        window.setInterval(loadNotifications, 30000);
     });
 
     async function loadNotifications() {
-
         const list = document.getElementById("notificationList");
         const count = document.getElementById("notificationCount");
 
         if (!list || !count) return;
 
         try {
-
             const response = await fetch("/api/notifications/summary", {
                 method: "GET",
-                headers: {
-                    "Accept": "application/json"
-                }
+                headers: { "Accept": "application/json" },
+                credentials: "same-origin"
             });
 
             if (!response.ok) return;
 
             const data = await response.json();
-
             if (!data.success) return;
 
             const unread = Number(data.unread_count || 0);
-
             count.textContent = unread > 99 ? "99+" : unread;
             count.style.display = unread > 0 ? "grid" : "none";
 
@@ -1383,10 +1166,8 @@
                 list.innerHTML = `
                 <div class="empty-notifications">
                     <i class="fa-regular fa-bell" style="font-size:25px;margin-bottom:10px"></i>
-                    <br>
-                    No notifications yet
-                </div>
-            `;
+                    <br>No notifications yet
+                </div>`;
                 return;
             }
 
@@ -1398,7 +1179,6 @@
             };
 
             list.innerHTML = notifications.map(item => {
-
                 const icon = icons[item.type] || icons.general;
                 const title = escapeNotificationText(item.title || "Notification");
                 const message = escapeNotificationText(item.message || "");
@@ -1411,23 +1191,22 @@
                     <div class="notification-symbol">
                         <i class="fa-solid ${icon}"></i>
                     </div>
-
                     <div class="notification-content">
                         <strong>${title}</strong>
                         <p>${message}</p>
                         <small>${created}</small>
                     </div>
-                </a>
-            `;
+                </a>`;
             }).join("");
+
         } catch (error) {
             list.innerHTML = `
             <div class="empty-notifications">
                 Unable to load notifications
-            </div>
-        `;
+            </div>`;
         }
     }
+
     function escapeNotificationText(value) {
         return String(value).replace(/[&<>"']/g, function (character) {
             return {
@@ -1439,20 +1218,69 @@
             }[character];
         });
     }
+
     function safeNotificationLink(value) {
         const fallback = "/notifications";
         if (!value) return fallback;
+
         try {
             const url = new URL(value, window.location.origin);
-            if (url.origin !== window.location.origin) {
-                return fallback;
-            }
+
+            if (url.origin !== window.location.origin) return fallback;
+
             return url.pathname + url.search + url.hash;
         } catch (error) {
             return fallback;
         }
     }
 </script>
+
+{% if session.get("user_id") %}
+<script>
+    (() => {
+        const heartbeatUrl = "{{ url_for('activity_heartbeat') }}";
+        let heartbeatInProgress = false;
+
+        async function sendActivityHeartbeat() {
+            if (
+                document.visibilityState !== "visible" ||
+                heartbeatInProgress
+            ) return;
+
+            heartbeatInProgress = true;
+
+            try {
+                await fetch(heartbeatUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    },
+                    keepalive: true
+                });
+            } catch (error) {
+                // Ignore temporary network errors.
+            } finally {
+                heartbeatInProgress = false;
+            }
+        }
+
+        sendActivityHeartbeat();
+        window.setInterval(sendActivityHeartbeat, 20000);
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                sendActivityHeartbeat();
+            }
+        });
+
+        window.addEventListener("focus", sendActivityHeartbeat);
+    })();
+</script>
+{% endif %}
+
 {% block js %}{% endblock %}
+
 </body>
 </html>

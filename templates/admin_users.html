@@ -1,1009 +1,793 @@
+
 {% extends "admin_layout.html" %}
-
-{% block title %}Manage Users | Admin{% endblock %}
-
+{% block title %}User Management | Admin{% endblock %}
 {% set active_admin_page = 'users' %}
 
 {% block admin_content %}
 
 <style>
     .users-page {
-        --users-primary: #4f46e5;
-        --users-primary-dark: #3730a3;
-        --users-text: #172033;
-        --users-muted: #718096;
-        --users-border: #e8edf5;
-        padding: 12px 0 35px;
-        color: var(--users-text);
+        --primary: #5b5ce2;
+        --text: #202b43;
+        --muted: #8490a5;
+        --border: #e9edf4;
+        padding: 15px 0 40px;
+        color: var(--text);
+        font-family: Inter, "Segoe UI", sans-serif;
     }
 
     .users-hero {
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        padding: 30px;
-        margin-bottom: 25px;
-        border-radius: 22px;
-        background: linear-gradient(120deg, #1e1b4b, #3730a3 55%, #6366f1);
-        color: #fff;
-        box-shadow: 0 12px 35px rgba(55, 48, 163, .19);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:20px;
+        padding:30px;
+        margin-bottom:24px;
+        border-radius:22px;
+        color:#fff;
+        background:linear-gradient(120deg,#172554,#3730a3,#6366f1);
+        box-shadow:0 12px 30px rgba(55,48,163,.16);
     }
 
-    .users-hero::before,
-    .users-hero::after {
-        content: "";
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255,255,255,.07);
-        pointer-events: none;
-    }
-
-    .users-hero::before {
-        width: 240px;
-        height: 240px;
-        right: 8%;
-        top: -150px;
-    }
-
-    .users-hero::after {
-        width: 180px;
-        height: 180px;
-        right: -40px;
-        bottom: -120px;
-    }
-
-    .hero-content {
-        position: relative;
-        z-index: 1;
-    }
-
-    .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 12px;
-        margin-bottom: 13px;
-        border: 1px solid rgba(255,255,255,.2);
-        border-radius: 30px;
-        background: rgba(255,255,255,.1);
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
+    .hero-label {
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:7px 12px;
+        border:1px solid #ffffff35;
+        border-radius:30px;
+        background:#ffffff15;
+        font-size:11px;
+        font-weight:700;
+        letter-spacing:1px;
     }
 
     .users-hero h2 {
-        margin: 0;
-        font-size: 29px;
-        font-weight: 800;
-        letter-spacing: -.7px;
-        color: #fff;
+        margin:13px 0 7px;
+        color:#fff;
+        font-size:28px;
+        font-weight:800;
     }
 
     .users-hero p {
-        margin: 8px 0 0;
-        color: rgba(255,255,255,.76);
-        font-size: 13px;
+        margin:0;
+        color:#dbe4ff;
+        font-size:13px;
     }
 
     .hero-icon {
-        position: relative;
-        z-index: 1;
-        width: 75px;
-        height: 75px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255,255,255,.22);
-        border-radius: 22px;
-        background: rgba(255,255,255,.13);
-        font-size: 31px;
-        color: white;
-        backdrop-filter: blur(10px);
+        width:68px;
+        height:68px;
+        display:grid;
+        place-items:center;
+        border-radius:19px;
+        background:#ffffff20;
+        font-size:28px;
     }
 
-    .users-stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-        margin-bottom: 25px;
+    .stats-grid {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:17px;
+        margin-bottom:23px;
     }
 
-    .user-stat {
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        min-width: 0;
-        padding: 22px;
-        border: 1px solid var(--users-border);
-        border-radius: 18px;
-        background: #fff;
-        box-shadow: 0 5px 20px rgba(15,23,42,.035);
-        transition: transform .25s ease, box-shadow .25s ease;
-    }
-
-    .user-stat:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 28px rgba(15,23,42,.08);
+    .stat-card {
+        display:flex;
+        align-items:center;
+        gap:15px;
+        padding:20px;
+        border:1px solid var(--border);
+        border-radius:17px;
+        background:var(--bs-body-bg,#fff);
+        box-shadow:0 4px 18px rgba(20,30,60,.035);
     }
 
     .stat-icon {
-        width: 53px;
-        height: 53px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 16px;
-        font-size: 21px;
+        width:49px;
+        height:49px;
+        display:grid;
+        place-items:center;
+        flex-shrink:0;
+        border-radius:15px;
+        font-size:20px;
     }
 
-    .stat-total .stat-icon {
-        color: #4f46e5;
-        background: #eef2ff;
+    .stat-card:nth-child(1) .stat-icon {
+        color:#5145d9;
+        background:#eeedff;
+    }
+    .stat-card:nth-child(2) .stat-icon {
+        color:#0891b2;
+        background:#e5faff;
+    }
+    .stat-card:nth-child(3) .stat-icon {
+        color:#d97706;
+        background:#fff5df;
     }
 
-    .stat-students .stat-icon {
-        color: #0891b2;
-        background: #ecfeff;
+    .stat-card h3 {
+        margin:0;
+        font-size:25px;
+        font-weight:800;
+        color:var(--text);
     }
 
-    .stat-admins .stat-icon {
-        color: #d97706;
-        background: #fffbeb;
+    .stat-card p {
+        margin:4px 0 0;
+        color:var(--muted);
+        font-size:12px;
     }
 
-    .stat-info {
-        min-width: 0;
+    .panel {
+        padding:21px;
+        margin-bottom:22px;
+        border:1px solid var(--border);
+        border-radius:18px;
+        background:var(--bs-body-bg,#fff);
+        box-shadow:0 4px 18px rgba(20,30,60,.035);
     }
 
-    .stat-info h3 {
-        margin: 0;
-        font-size: 27px;
-        line-height: 1.2;
-        font-weight: 800;
-        color: #172033;
+    .panel-heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        margin-bottom:17px;
     }
 
-    .stat-info p {
-        margin: 5px 0 0;
-        color: var(--users-muted);
-        font-size: 12px;
-        font-weight: 600;
+    .panel-heading h3 {
+        margin:0;
+        font-size:16px;
+        font-weight:800;
+        color:var(--text);
     }
 
-    .stat-decoration {
-        position: absolute;
-        right: -18px;
-        bottom: -27px;
-        font-size: 85px;
-        opacity: .035;
-    }
-
-    .users-toolbar {
-        padding: 20px;
-        margin-bottom: 22px;
-        border: 1px solid var(--users-border);
-        border-radius: 18px;
-        background: #fff;
-        box-shadow: 0 5px 20px rgba(15,23,42,.035);
-    }
-
-    .toolbar-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-    }
-
-    .toolbar-heading h3 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 750;
-        color: #1e293b;
-    }
-
-    .toolbar-heading span {
-        color: var(--users-muted);
-        font-size: 12px;
+    .panel-heading p {
+        margin:5px 0 0;
+        color:var(--muted);
+        font-size:12px;
     }
 
     .filter-form {
-        display: grid;
-        grid-template-columns: minmax(200px, 1fr) 190px auto auto;
-        gap: 11px;
-    }
-
-    .search-wrapper {
-        position: relative;
-    }
-
-    .search-wrapper i {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
-        font-size: 14px;
+        display:grid;
+        grid-template-columns:minmax(180px,1fr) 190px auto auto;
+        gap:10px;
     }
 
     .filter-form input,
     .filter-form select {
-        width: 100%;
-        height: 46px;
-        padding: 0 14px;
-        border: 1px solid #e2e8f0;
-        border-radius: 11px;
-        outline: none;
-        background: #f8fafc;
-        color: #334155;
-        font-size: 13px;
-        transition: .2s ease;
-    }
-
-    .filter-form input {
-        padding-left: 42px;
+        width:100%;
+        min-width:0;
+        height:45px;
+        padding:0 14px;
+        border:1px solid var(--border);
+        border-radius:11px;
+        background:var(--bs-tertiary-bg,#f8fafc);
+        color:var(--bs-body-color,#334155);
+        outline:none;
+        font-size:13px;
     }
 
     .filter-form input:focus,
     .filter-form select:focus {
-        border-color: #818cf8;
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(99,102,241,.1);
+        border-color:#818cf8;
+        box-shadow:0 0 0 3px #6366f11a;
     }
 
-    .filter-form select {
-        cursor: pointer;
+    .btn {
+        min-height:43px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:7px;
+        padding:9px 15px;
+        border:0;
+        border-radius:10px;
+        text-decoration:none;
+        font-size:12px;
+        font-weight:750;
+        cursor:pointer;
+        transition:.2s;
     }
 
-    .btn-search,
-    .btn-reset {
-        height: 46px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 0 19px;
-        border: none;
-        border-radius: 11px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        transition: .2s ease;
+    .btn-primary {
+        color:white;
+        background:linear-gradient(135deg,#4f46e5,#6366f1);
+    }
+    .btn-primary:hover {
+        color:white;
+        transform:translateY(-2px);
+    }
+    .btn-light {
+        color:#475569;
+        background:#f1f5f9;
+    }
+    .btn-light:hover {
+        color:#1e293b;
+        background:#e2e8f0;
     }
 
-    .btn-search {
-        color: #fff;
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        box-shadow: 0 4px 12px rgba(79,70,229,.2);
+    .results-heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        margin:27px 0 15px;
     }
 
-    .btn-search:hover {
-        color: #fff;
-        transform: translateY(-2px);
-        box-shadow: 0 7px 17px rgba(79,70,229,.28);
+    .results-heading h3 {
+        margin:0;
+        font-size:17px;
+        font-weight:800;
+    }
+    .results-heading p {
+        margin:5px 0 0;
+        color:var(--muted);
+        font-size:12px;
     }
 
-    .btn-reset {
-        color: #475569;
-        background: #f1f5f9;
+    .result-badge {
+        padding:7px 12px;
+        border-radius:30px;
+        color:#4338ca;
+        background:#eef2ff;
+        font-size:11px;
+        font-weight:800;
+        white-space:nowrap;
     }
 
-    .btn-reset:hover {
-        color: #1e293b;
-        background: #e2e8f0;
+    .table-panel {
+        overflow:hidden;
+        padding:0;
     }
 
-    .users-section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin: 28px 0 16px;
+    .table-scroll {
+        width:100%;
+        overflow-x:auto;
     }
 
-    .users-section-heading h3 {
-        margin: 0;
-        font-size: 17px;
-        font-weight: 800;
-        color: #1e293b;
+    .users-table {
+        width:100%;
+        min-width:1050px;
+        border-collapse:collapse;
     }
 
-    .users-section-heading p {
-        margin: 5px 0 0;
-        color: var(--users-muted);
-        font-size: 12px;
+    .users-table thead {
+        background:var(--bs-tertiary-bg,#f8fafc);
     }
 
-    .result-count {
-        padding: 7px 12px;
-        border-radius: 30px;
-        color: #4338ca;
-        background: #eef2ff;
-        font-size: 11px;
-        font-weight: 750;
+    .users-table th {
+        padding:15px 14px;
+        color:#7b879a;
+        font-size:10px;
+        font-weight:800;
+        text-align:left;
+        text-transform:uppercase;
+        letter-spacing:.6px;
+        white-space:nowrap;
+        border-bottom:1px solid var(--border);
     }
 
-    .users-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-        gap: 18px;
+    .users-table td {
+        padding:15px 14px;
+        border-bottom:1px solid var(--border);
+        vertical-align:middle;
+        font-size:12px;
     }
 
-    .user-card {
-        position: relative;
-        min-width: 0;
-        padding: 20px;
-        overflow: hidden;
-        border: 1px solid var(--users-border);
-        border-radius: 19px;
-        background: #fff;
-        box-shadow: 0 5px 20px rgba(15,23,42,.035);
-        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-        animation: userCardIn .4s ease both;
+    .users-table tbody tr {
+        transition:.2s;
     }
 
-    .user-card:hover {
-        transform: translateY(-5px);
-        border-color: #c7d2fe;
-        box-shadow: 0 15px 32px rgba(79,70,229,.1);
+    .users-table tbody tr:hover {
+        background:var(--bs-tertiary-bg,#f8fafc);
     }
 
-    .user-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 3px;
-        background: linear-gradient(90deg, #4f46e5, #818cf8, #06b6d4);
-        opacity: 0;
-        transition: opacity .2s ease;
+    .users-table tbody tr:last-child td {
+        border-bottom:0;
     }
 
-    .user-card:hover::before {
-        opacity: 1;
-    }
-
-    .user-card-header {
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        margin-bottom: 17px;
-        cursor: pointer;
+    .user-identity {
+        display:flex;
+        align-items:center;
+        gap:11px;
+        min-width:210px;
     }
 
     .user-avatar,
     .avatar-placeholder {
-        width: 57px;
-        height: 57px;
-        flex-shrink: 0;
-        border: 3px solid #eef2ff;
-        border-radius: 17px;
-    }
-
-    .user-avatar {
-        object-fit: cover;
+        width:43px;
+        height:43px;
+        flex-shrink:0;
+        border-radius:13px;
+        object-fit:cover;
+        border:2px solid #e8eaff;
     }
 
     .avatar-placeholder {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-        color: #4f46e5;
-        font-size: 22px;
+        display:grid;
+        place-items:center;
+        background:#eeedff;
+        color:#5145d9;
+        font-size:17px;
     }
 
-    .user-info {
-        min-width: 0;
-        flex: 1;
+    .user-name {
+        display:block;
+        max-width:190px;
+        overflow-wrap:anywhere;
+        color:var(--text);
+        font-size:13px;
+        font-weight:800;
     }
 
-    .user-info h3 {
-        margin: 0 0 5px;
-        overflow-wrap: anywhere;
-        color: #172033;
-        font-size: 15px;
-        font-weight: 800;
+    .user-email {
+        display:block;
+        max-width:190px;
+        margin-top:4px;
+        overflow-wrap:anywhere;
+        color:var(--muted);
+        font-size:11px;
     }
 
-    .user-info p {
-        margin: 0;
-        overflow-wrap: anywhere;
-        color: #8490a3;
-        font-size: 11px;
+    .status-badge {
+        display:inline-flex;
+        align-items:center;
+        gap:5px;
+        padding:6px 9px;
+        border-radius:30px;
+        font-size:10px;
+        font-weight:800;
+        white-space:nowrap;
     }
 
-    .profile-arrow {
-        width: 30px;
-        height: 30px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 9px;
-        background: #f8fafc;
-        color: #94a3b8;
-        transition: .2s ease;
+    .role-admin { color:#92400e; background:#fef3c7; }
+    .role-student { color:#4338ca; background:#eef2ff; }
+    .sub-active { color:#15803d; background:#dcfce7; }
+    .sub-inactive { color:#b91c1c; background:#fee2e2; }
+
+    .metric-value {
+        display:block;
+        color:var(--text);
+        font-size:14px;
+        font-weight:800;
+        white-space:nowrap;
     }
 
-    .user-card:hover .profile-arrow {
-        color: #4f46e5;
-        background: #eef2ff;
-        transform: translateX(3px);
+    .metric-label {
+        display:block;
+        margin-top:3px;
+        color:var(--muted);
+        font-size:10px;
     }
 
-    .badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        margin-bottom: 17px;
+    .score-good {
+        color:#059669;
     }
 
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 6px 10px;
-        border-radius: 30px;
-        font-size: 10px;
-        font-weight: 750;
+    .date-value {
+        color:#475569;
+        font-size:11px;
+        white-space:nowrap;
     }
 
-    .badge-admin {
-        color: #92400e;
-        background: #fef3c7;
+    .view-btn {
+        display:inline-flex;
+        align-items:center;
+        gap:7px;
+        padding:9px 12px;
+        border-radius:9px;
+        color:#4338ca;
+        background:#eef2ff;
+        text-decoration:none;
+        font-size:11px;
+        font-weight:800;
+        white-space:nowrap;
+        transition:.2s;
     }
 
-    .badge-student {
-        color: #4338ca;
-        background: #eef2ff;
+    .view-btn:hover {
+        color:#fff;
+        background:#4f46e5;
     }
 
-    .badge-active {
-        color: #15803d;
-        background: #dcfce7;
+    .action-group {
+        display:flex;
+        gap:7px;
     }
 
-    .badge-inactive {
-        color: #b91c1c;
-        background: #fee2e2;
+    .action-group form {
+        margin:0;
     }
 
-    .user-metrics {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
-        margin-bottom: 16px;
+    .icon-action {
+        width:34px;
+        height:34px;
+        display:grid;
+        place-items:center;
+        border:0;
+        border-radius:9px;
+        cursor:pointer;
+        transition:.2s;
     }
 
-    .metric {
-        padding: 12px;
-        border: 1px solid #edf1f7;
-        border-radius: 12px;
-        background: #f8fafc;
-        transition: .2s ease;
+    .change-action {
+        color:#4338ca;
+        background:#eef2ff;
+    }
+    .change-action:hover {
+        color:white;
+        background:#4f46e5;
     }
 
-    .user-card:hover .metric {
-        background: #fafaff;
+    .delete-action {
+        color:#dc2626;
+        background:#fff1f2;
     }
-
-    .metric small {
-        display: block;
-        margin-bottom: 7px;
-        color: #8792a5;
-        font-size: 10px;
-        font-weight: 650;
-    }
-
-    .metric strong {
-        display: block;
-        color: #243047;
-        font-size: 17px;
-        font-weight: 800;
-    }
-
-    .metric strong.score-value {
-        color: #059669;
-    }
-
-    .user-extra {
-        padding: 12px 0;
-        border-top: 1px solid #edf1f7;
-        border-bottom: 1px solid #edf1f7;
-    }
-
-    .user-extra p {
-        display: flex;
-        align-items: flex-start;
-        gap: 9px;
-        margin: 8px 0;
-        overflow-wrap: anywhere;
-        color: #7b8799;
-        font-size: 11px;
-    }
-
-    .user-extra i {
-        width: 15px;
-        flex-shrink: 0;
-        margin-top: 2px;
-        color: #6366f1;
-    }
-
-    .user-extra strong {
-        color: #475569;
-        font-weight: 650;
-    }
-
-    .card-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-top: 13px;
-        color: #4f46e5;
-        font-size: 12px;
-        font-weight: 750;
-        cursor: pointer;
-    }
-
-    .card-footer i {
-        transition: transform .2s ease;
-    }
-
-    .user-card:hover .card-footer i {
-        transform: translateX(4px);
-    }
-
-    .card-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        margin-top: 15px;
-    }
-
-    .card-actions form {
-        min-width: 0;
-        margin: 0;
-    }
-
-    .action-btn {
-        width: 100%;
-        min-height: 38px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 8px 10px;
-        border: 1px solid transparent;
-        border-radius: 10px;
-        font-size: 11px;
-        font-weight: 750;
-        cursor: pointer;
-        transition: .2s ease;
-    }
-
-    .role-btn {
-        color: #4338ca;
-        background: #eef2ff;
-        border-color: #e0e7ff;
-    }
-
-    .role-btn:hover {
-        color: #fff;
-        background: #4f46e5;
-    }
-
-    .delete-btn {
-        color: #b91c1c;
-        background: #fff1f2;
-        border-color: #ffe4e6;
-    }
-
-    .delete-btn:hover {
-        color: #fff;
-        background: #dc2626;
+    .delete-action:hover {
+        color:white;
+        background:#dc2626;
     }
 
     .empty-state {
-        padding: 65px 20px;
-        border: 1px dashed #cbd5e1;
-        border-radius: 19px;
-        background: #fff;
-        text-align: center;
+        padding:55px 20px;
+        text-align:center;
     }
-
-    .empty-icon {
-        width: 75px;
-        height: 75px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 17px;
-        border-radius: 23px;
-        background: #f1f5f9;
-        color: #94a3b8;
-        font-size: 29px;
+    .empty-state i {
+        margin-bottom:15px;
+        color:#a5b4fc;
+        font-size:42px;
     }
-
     .empty-state h3 {
-        margin: 0 0 8px;
-        color: #334155;
-        font-size: 19px;
-        font-weight: 800;
+        margin:0 0 7px;
+        font-size:18px;
     }
-
     .empty-state p {
-        margin: 0;
-        color: #94a3b8;
-        font-size: 13px;
+        margin:0;
+        color:var(--muted);
+        font-size:13px;
     }
 
-    @keyframes userCardIn {
-        from {
-            opacity: 0;
-            transform: translateY(12px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @media(max-width: 900px) {
+    @media(max-width:850px) {
         .filter-form {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .users-stats {
-            gap: 12px;
-        }
-
-        .user-stat {
-            padding: 17px;
+            grid-template-columns:1fr 1fr;
         }
     }
-
-    @media(max-width: 650px) {
-        .users-page {
-            padding-top: 5px;
-        }
-
+    @media(max-width:600px) {
         .users-hero {
-            padding: 23px 19px;
-            border-radius: 17px;
+            padding:22px;
         }
-
         .users-hero h2 {
-            font-size: 23px;
+            font-size:22px;
         }
-
         .hero-icon {
-            width: 55px;
-            height: 55px;
-            border-radius: 15px;
-            font-size: 23px;
+            width:50px;
+            height:50px;
+            font-size:21px;
         }
-
-        .users-stats {
-            grid-template-columns: 1fr;
+        .stats-grid {
+            grid-template-columns:1fr;
         }
-
-        .user-stat {
-            padding: 17px;
-        }
-
         .filter-form {
-            grid-template-columns: 1fr;
+            grid-template-columns:1fr;
         }
-
-        .toolbar-heading {
-            align-items: flex-start;
-            flex-direction: column;
+        .panel {
+            padding:15px;
         }
-
-        .users-grid {
-            grid-template-columns: 1fr;
+        .table-panel {
+            padding:0;
         }
-    }
-
-    @media(prefers-reduced-motion: reduce) {
-        .user-card,
-        .user-stat {
-            animation: none;
-            transition: none;
+        .results-heading {
+            align-items:flex-start;
+            flex-direction:column;
         }
     }
 </style>
 
 <div class="users-page">
 
-    <div class="users-hero">
-        <div class="hero-content">
-            <div class="hero-eyebrow">
+    <!-- HERO -->
+    <section class="users-hero">
+        <div>
+            <div class="hero-label">
                 <i class="fas fa-shield-alt"></i>
-                Administration Center
+                ADMINISTRATION CENTER
             </div>
-            <h2>Manage Users</h2>
-            <p>Monitor user accounts, subscriptions, performance and access permissions.</p>
+            <h2>User Management</h2>
+            <p>Monitor accounts, user activity, subscriptions and performance.</p>
         </div>
         <div class="hero-icon">
             <i class="fas fa-users-cog"></i>
         </div>
-    </div>
+    </section>
 
-    <div class="users-stats">
+    <!-- STATISTICS -->
+    <section class="stats-grid">
 
-        <div class="user-stat stat-total">
-            <div class="stat-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="stat-info">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div>
                 <h3>{{ total_users|default(0) }}</h3>
                 <p>Total Registered Users</p>
             </div>
-            <i class="fas fa-users stat-decoration"></i>
         </div>
 
-        <div class="user-stat stat-students">
-            <div class="stat-icon">
-                <i class="fas fa-user-graduate"></i>
-            </div>
-            <div class="stat-info">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div>
                 <h3>{{ students_count|default(0) }}</h3>
                 <p>Student Accounts</p>
             </div>
-            <i class="fas fa-graduation-cap stat-decoration"></i>
         </div>
 
-        <div class="user-stat stat-admins">
-            <div class="stat-icon">
-                <i class="fas fa-user-shield"></i>
-            </div>
-            <div class="stat-info">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
                 <h3>{{ admins_count|default(0) }}</h3>
                 <p>Administrator Accounts</p>
             </div>
-            <i class="fas fa-shield-alt stat-decoration"></i>
         </div>
 
-    </div>
+    </section>
 
-    <div class="users-toolbar">
-        <div class="toolbar-heading">
+    <!-- SEARCH AND FILTER -->
+    <section class="panel">
+
+        <div class="panel-heading">
             <div>
                 <h3><i class="fas fa-sliders-h"></i> Search & Filters</h3>
-                <span>Find and manage registered accounts.</span>
+                <p>Find a particular user by name, email or account role.</p>
             </div>
         </div>
 
         <form method="GET" action="{{ url_for('admin_users') }}" class="filter-form">
 
-            <div class="search-wrapper">
-                <i class="fas fa-search"></i>
-                <input
-                        type="text"
-                        name="search"
-                        placeholder="Search by name or email..."
-                        value="{{ search|default('') }}"
-                >
-            </div>
+            <input
+                    type="text"
+                    name="search"
+                    placeholder="Search name or email..."
+                    value="{{ search|default('') }}"
+            >
 
             <select name="role">
                 <option value="">All Roles</option>
-                <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Students</option>
-                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrators</option>
+                <option value="student" {% if role_filter == 'student' %}selected{% endif %}>
+                Students
+                </option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>
+                Administrators
+                </option>
             </select>
 
-            <button type="submit" class="btn-search">
-                <i class="fas fa-search"></i>
-                Search
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
             </button>
 
-            <a href="{{ url_for('admin_users') }}" class="btn-reset">
-                <i class="fas fa-undo"></i>
-                Reset
+            <a href="{{ url_for('admin_users') }}" class="btn btn-light">
+                <i class="fas fa-redo"></i> Reset
             </a>
 
         </form>
-    </div>
+    </section>
 
-    <div class="users-section-heading">
+    <!-- USERS TABLE -->
+    <div class="results-heading">
         <div>
-            <h3><i class="fas fa-user-friends"></i> Registered Accounts</h3>
-            <p>Account details and individual performance overview.</p>
+            <h3><i class="fas fa-address-book"></i> Registered Users</h3>
+            <p>View complete account details and individual performance.</p>
         </div>
-        <span class="result-count">
+
+        <span class="result-badge">
             {{ users|length if users else 0 }} Results
         </span>
     </div>
 
-    {% if users %}
+    <section class="panel table-panel">
 
-    <div class="users-grid">
+        {% if users %}
 
-        {% for user in users %}
+        <div class="table-scroll">
+            <table class="users-table">
 
-        <div class="user-card">
+                <thead>
+                <tr>
+                    <th>User Information</th>
+                    <th>Role</th>
+                    <th>Subscription</th>
+                    <th>Mock Attempts</th>
+                    <th>Average Score</th>
+                    <th>Best Score</th>
+                    <th>Active Time</th>
+                    <th>Joined</th>
+                    <th>Last Active</th>
+                    <th>Profile</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
 
-            <div
-                    class="user-card-header"
-                    onclick="window.location.href='{{ url_for('admin_user_profile', user_id=user.id) }}'"
-            >
+                <tbody>
 
-                {% if user.profile_pic %}
-                <img
-                        src="{{ user.profile_pic }}"
-                        class="user-avatar"
-                        alt="Profile"
-                >
-                {% else %}
-                <div class="avatar-placeholder">
-                    <i class="fas fa-user"></i>
-                </div>
-                {% endif %}
+                {% for user in users %}
 
-                <div class="user-info">
-                    <h3>{{ user.name|default('Unknown User') }}</h3>
-                    <p>{{ user.email|default('No email available') }}</p>
-                </div>
+                <tr>
 
-                <div class="profile-arrow">
-                    <i class="fas fa-arrow-right"></i>
-                </div>
+                    <!-- USER IDENTITY -->
+                    <td>
+                        <div class="user-identity">
 
-            </div>
-
-            <div class="badges">
-
-                {% if user.role == 'admin' %}
-                <span class="badge badge-admin">
-                    <i class="fas fa-shield-alt"></i>
-                    Administrator
-                </span>
-                {% else %}
-                <span class="badge badge-student">
-                    <i class="fas fa-user-graduate"></i>
-                    Student
-                </span>
-                {% endif %}
-
-                {% if user.subscription_status|default('inactive') == 'active' %}
-                <span class="badge badge-active">
-                    <i class="fas fa-check-circle"></i>
-                    Subscribed
-                </span>
-                {% else %}
-                <span class="badge badge-inactive">
-                    <i class="fas fa-times-circle"></i>
-                    No Subscription
-                </span>
-                {% endif %}
-
-            </div>
-
-            <div class="user-metrics">
-
-                <div class="metric">
-                    <small><i class="fas fa-file-alt"></i> Mock Attempts</small>
-                    <strong>{{ user.total_attempts|default(0) }}</strong>
-                </div>
-
-                <div class="metric">
-                    <small><i class="fas fa-chart-line"></i> Average Score</small>
-                    <strong>{{ user.average_percentage|default(0) }}%</strong>
-                </div>
-
-                <div class="metric">
-                    <small><i class="fas fa-trophy"></i> Best Score</small>
-                    <strong class="score-value">{{ user.best_percentage|default(0) }}%</strong>
-                </div>
-
-                <div class="metric">
-                    <small><i class="fas fa-clock"></i> Active Time</small>
-                    <strong>{{ user.activity_time_display|default('0h 0m') }}</strong>
-                </div>
-
-            </div>
-
-            <div class="user-extra">
-
-                <p>
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>
-                        Joined:
-                        <strong>
-                            {{ user.created_at.strftime('%d %b %Y') if user.created_at and user.created_at.strftime is defined else user.created_at|default('N/A') }}
-                        </strong>
-                    </span>
-                </p>
-
-                <p>
-                    <i class="fas fa-history"></i>
-                    <span>
-                        Last Active:
-                        <strong>
-                            {% if user.last_active and user.last_active != 'Never' %}
-                                {{ user.last_active }}
+                            {% if user.profile_pic %}
+                            <img
+                                    src="{{ user.profile_pic }}"
+                                    class="user-avatar"
+                                    alt="User profile"
+                            >
                             {% else %}
-                                Never
+                            <div class="avatar-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
                             {% endif %}
-                        </strong>
-                    </span>
-                </p>
 
-            </div>
+                            <div>
+                                    <span class="user-name">
+                                        {{ user.name|default('Unknown User') }}
+                                    </span>
+                                <span class="user-email">
+                                        {{ user.email|default('No email available') }}
+                                    </span>
+                                <span class="metric-label">
+                                        User ID: #{{ user.id }}
+                                    </span>
+                            </div>
 
-            <div
-                    class="card-footer"
-                    onclick="window.location.href='{{ url_for('admin_user_profile', user_id=user.id) }}'"
-            >
-                <span>View Full Profile</span>
-                <i class="fas fa-arrow-right"></i>
-            </div>
+                        </div>
+                    </td>
 
-            <div class="card-actions">
+                    <!-- ROLE -->
+                    <td>
+                        {% if user.role == 'admin' %}
+                        <span class="status-badge role-admin">
+                                    <i class="fas fa-shield-alt"></i> Admin
+                                </span>
+                        {% else %}
+                        <span class="status-badge role-student">
+                                    <i class="fas fa-user-graduate"></i> Student
+                                </span>
+                        {% endif %}
+                    </td>
 
-                <form
-                        method="POST"
-                        action="{{ url_for('admin_change_role') }}"
-                        onclick="event.stopPropagation();"
-                        onsubmit="return confirm('Are you sure you want to change this user role?');"
-                >
+                    <!-- SUBSCRIPTION -->
+                    <td>
+                        {% if user.subscription_status|default('inactive') == 'active' %}
+                        <span class="status-badge sub-active">
+                                    <i class="fas fa-check-circle"></i> Active
+                                </span>
+                        {% else %}
+                        <span class="status-badge sub-inactive">
+                                    <i class="fas fa-times-circle"></i> Inactive
+                                </span>
+                        {% endif %}
+                    </td>
 
-                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <!-- ATTEMPTS -->
+                    <td>
+                            <span class="metric-value">
+                                {{ user.total_attempts|default(0) }}
+                            </span>
+                        <span class="metric-label">Attempts</span>
+                    </td>
 
-                    <button type="submit" class="action-btn role-btn">
-                        <i class="fas fa-user-cog"></i>
-                        Change Role
-                    </button>
+                    <!-- AVERAGE -->
+                    <td>
+                            <span class="metric-value">
+                                {{ user.average_percentage|default(0) }}%
+                            </span>
+                        <span class="metric-label">Average</span>
+                    </td>
 
-                </form>
+                    <!-- BEST SCORE -->
+                    <td>
+                            <span class="metric-value score-good">
+                                {{ user.best_percentage|default(0) }}%
+                            </span>
+                        <span class="metric-label">Best score</span>
+                    </td>
 
-                <form
-                        method="POST"
-                        action="{{ url_for('admin_delete_user') }}"
-                        onclick="event.stopPropagation();"
-                        onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');"
-                >
+                    <!-- ACTIVE TIME -->
+                    <td>
+                            <span class="metric-value">
+                                {{ user.activity_time_display|default('0s') }}
+                            </span>
+                        <span class="metric-label">Tracked active time</span>
+                    </td>
 
-                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <!-- JOINED -->
+                    <td>
+                            <span class="date-value">
+                                {{ user.created_at.strftime('%d %b %Y') if user.created_at and user.created_at.strftime is defined else user.created_at|default('N/A') }}
+                            </span>
+                    </td>
 
-                    <button type="submit" class="action-btn delete-btn">
-                        <i class="fas fa-trash-alt"></i>
-                        Delete
-                    </button>
+                    <!-- LAST ACTIVE -->
+                    <td>
+                            <span class="date-value">
+                                {% if user.last_active and user.last_active != 'Never' %}
+                                    {{ user.last_active }}
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </span>
+                    </td>
 
-                </form>
+                    <!-- INDIVIDUAL PROFILE -->
+                    <td>
+                        <a
+                                href="{{ url_for('admin_user_profile', user_id=user.id) }}"
+                                class="view-btn"
+                        >
+                            <i class="fas fa-eye"></i>
+                            View Profile
+                        </a>
+                    </td>
 
-            </div>
+                    <!-- ACTIONS -->
+                    <td>
+                        <div class="action-group">
 
+                            <form
+                                    method="POST"
+                                    action="{{ url_for('admin_change_role') }}"
+                                    onsubmit="return confirm('Are you sure you want to change this user role?');"
+                            >
+                                <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                                <button
+                                        type="submit"
+                                        class="icon-action change-action"
+                                        title="Change Role"
+                                >
+                                    <i class="fas fa-user-cog"></i>
+                                </button>
+                            </form>
+
+                            <form
+                                    method="POST"
+                                    action="{{ url_for('admin_delete_user') }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');"
+                            >
+                                <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                                <button
+                                        type="submit"
+                                        class="icon-action delete-action"
+                                        title="Delete User"
+                                >
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
         </div>
 
-        {% endfor %}
+        {% else %}
 
-    </div>
-
-    {% else %}
-
-    <div class="empty-state">
-        <div class="empty-icon">
+        <div class="empty-state">
             <i class="fas fa-user-slash"></i>
+            <h3>No Users Found</h3>
+            <p>No accounts match your current search or filter.</p>
         </div>
-        <h3>No Users Found</h3>
-        <p>No accounts match your current search or filter.</p>
-    </div>
 
-    {% endif %}
+        {% endif %}
+
+    </section>
 
 </div>
 
