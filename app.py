@@ -55,6 +55,28 @@ except ImportError:
     create_advanced_coding_blueprint = None
 load_dotenv()
 app = Flask(__name__)
+
+from flask import Response
+
+@app.route('/sitemap.xml')
+def sitemap():
+    pages = [
+        '/',
+        '/login',
+        '/register',
+    ]
+
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>']
+    xml.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+
+    for page in pages:
+        xml.append(
+            f'<url><loc>https://place2-0.onrender.com{page}</loc></url>'
+        )
+
+    xml.append('</urlset>')
+
+    return Response('\n'.join(xml), mimetype='application/xml')
 bcrypt = Bcrypt(app)
 from flask import send_from_directory
 @app.route('/google7fdaaeaa717d6af5.html')
