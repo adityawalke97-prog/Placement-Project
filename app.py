@@ -61,7 +61,6 @@ from flask import Response
 @app.route('/sitemap.xml')
 def sitemap():
     pages = [
-        '/',
         '/login',
         '/register',
     ]
