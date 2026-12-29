@@ -61,9 +61,9 @@ from flask import Response
 @app.route('/sitemap.xml')
 def sitemap():
     pages = [
-        '/login',
-        '/register',
-    ]
+    '/login',
+    '/signup',
+]
 
     xml = ['<?xml version="1.0" encoding="UTF-8"?>']
     xml.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
