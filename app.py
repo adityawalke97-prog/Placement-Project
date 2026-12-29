@@ -57,11 +57,11 @@ load_dotenv()
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
 from flask import send_from_directory
-@app.route('/google198ac2c96cde6243.html')
+@app.route('/google7fdaaeaa717d6af5.html')
 def google_verification():
     return send_from_directory(
         app.root_path,
-        'google198ac2c96cde6243.html'
+        'google7fdaaeaa717d6af5.html'
     )
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
